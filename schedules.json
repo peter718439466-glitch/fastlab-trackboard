@@ -1,0 +1,95 @@
+{
+  "updatedAt": "2026-12-22 21:50 HKT",
+  "source": "https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38",
+  "venues": {
+    "wan-chai": {
+      "nonPublic": true,
+      "days": {}
+    },
+    "causeway-bay": {
+      "nonPublic": false,
+      "days": {}
+    },
+    "siu-sai-wan": {
+      "nonPublic": false,
+      "days": {}
+    },
+    "aberdeen": {
+      "nonPublic": false,
+      "days": {}
+    },
+    "kowloon-tsai": {
+      "nonPublic": false,
+      "days": {}
+    },
+    "perth-street": {
+      "nonPublic": false,
+      "days": {}
+    },
+    "hammer-hill": {
+      "nonPublic": false,
+      "days": {}
+    },
+    "kowloon-bay": {
+      "nonPublic": false,
+      "days": {}
+    },
+    "sham-shui-po": {
+      "nonPublic": false,
+      "days": {}
+    },
+    "sha-tin": {
+      "nonPublic": false,
+      "days": {}
+    },
+    "ma-on-shan": {
+      "nonPublic": false,
+      "days": {}
+    },
+    "tai-po": {
+      "nonPublic": false,
+      "days": {}
+    },
+    "north-district": {
+      "nonPublic": false,
+      "days": {}
+    },
+    "kwai-chung": {
+      "nonPublic": false,
+      "days": {}
+    },
+    "tsing-yi": {
+      "nonPublic": false,
+      "days": {}
+    },
+    "wo-yi-hop": {
+      "nonPublic": false,
+      "days": {}
+    },
+    "shing-mun-valley": {
+      "nonPublic": false,
+      "days": {}
+    },
+    "tuen-mun-tsk": {
+      "nonPublic": false,
+      "days": {}
+    },
+    "siu-lun": {
+      "nonPublic": false,
+      "days": {}
+    },
+    "tin-shui-wai": {
+      "nonPublic": false,
+      "days": {}
+    },
+    "sai-kung-tsk": {
+      "nonPublic": false,
+      "days": {}
+    },
+    "tseung-kwan-o": {
+      "nonPublic": false,
+      "days": {}
+    }
+  },
+  "errors": {}
+}
