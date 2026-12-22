@@ -692,6 +692,25 @@
       }
     }
 
+    function getHalfStatus(v, dateObj, slot) {
+      const h = Math.floor(slot);
+      const k = `${v.id}|${dateObj.iso}|${h}`;
+      if (state.overrides[k]) {
+        return state.overrides[k] === 'open' ? 'open' : 'closed';
+      }
+      if (v.nonPublic) return 'closed';
+      if (LIVE_EXCEL_DATA && LIVE_EXCEL_DATA.venues && LIVE_EXCEL_DATA.venues[v.id]) {
+        const dRec = LIVE_EXCEL_DATA.venues[v.id].days && LIVE_EXCEL_DATA.venues[v.id].days[dateObj.iso];
+        if (dRec && Array.isArray(dRec.openSlots)) {
+          return dRec.openSlots.includes(slot) ? 'open' : 'closed';
+        }
+        if (dRec && Array.isArray(dRec.openHours)) {
+          return dRec.openHours.includes(h) ? 'open' : 'closed';
+        }
+      }
+      return getStatus(v, dateObj, h).status;
+    }
+
     function getStatus(v, dateObj, hour) {
       const k = `${v.id}|${dateObj.iso}|${hour}`;
       if (state.overrides[k]) {
@@ -1038,12 +1057,16 @@
         const isFav = state.favorites.has(v.id);
 
         const bars = HOURS.map(h => {
-          const info = getStatus(v, dateObj, h);
-          const colorCls = info.status === 'open' ? 'cell-open' : 'cell-closed';
+          const s1 = getHalfStatus(v, dateObj, h);
+          const s2 = getHalfStatus(v, dateObj, h + 0.5);
+          const c1 = s1 === 'open' ? 'cell-open' : 'cell-closed';
+          const c2 = s2 === 'open' ? 'cell-open' : 'cell-closed';
           const inRangeSel = activeR && h >= activeR.start && h <= activeR.end;
           const selCls = inRangeSel ? 'cell-range rounded-sm' : (h === state.focusHour ? 'cell-selected rounded-sm' : 'rounded-[2px]');
-          const title = `${String(h).padStart(2,'0')}:00 — ${info.status === 'open' ? (zh?'可使用':'Open') : (zh?'不能使用':'Closed')}`;
-          return `<div class="h-6 ${colorCls} ${selCls} transition-transform cursor-pointer" data-cell-venue="${v.id}" data-cell-hour="${h}" title="${title}"></div>`;
+          const hh = String(h).padStart(2,'0');
+          const hhNext = String(h + 1).padStart(2,'0');
+          const title = `${hh}:00–${hh}:30 ${s1==='open'?(zh?'可用':'Open'):(zh?'不可用':'Closed')} | ${hh}:30–${hhNext}:00 ${s2==='open'?(zh?'可用':'Open'):(zh?'不可用':'Closed')}`;
+          return `<div class="h-6 flex overflow-hidden ${selCls} transition-transform cursor-pointer" data-cell-venue="${v.id}" data-cell-hour="${h}" title="${title}"><div class="w-1/2 h-full ${c1}"></div><div class="w-1/2 h-full ${c2}"></div></div>`;
         }).join('');
 
         let drawer = '';

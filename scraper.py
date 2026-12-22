@@ -85,8 +85,10 @@ def parse_matrix_excel(df: pd.DataFrame, year: int, month: int) -> dict:
     if header_row_idx is None:
         return {}
 
-    # Track per-day open/blocked minutes inside each hour block
+    # Track per-day open/blocked minutes for both hour blocks and half-hour slots (h.0, h.5)
+    HALF_SLOTS = [h + x for h in HOURS for x in (0.0, 0.5)]
     stats = {d: {h: {"open": 0, "blocked": 0} for h in HOURS} for d in day_cols.values()}
+    hstats = {d: {s: {"open": 0, "blocked": 0} for s in HALF_SLOTS} for d in day_cols.values()}
 
     for r_idx in range(header_row_idx + 1, len(df)):
         row = [str(x).strip() for x in df.iloc[r_idx].tolist()]
@@ -119,6 +121,16 @@ def parse_matrix_excel(df: pd.DataFrame, year: int, month: int) -> dict:
                     stats[d][h]["blocked"] += ov
                 elif is_open:
                     stats[d][h]["open"] += ov
+            for s in HALF_SLOTS:
+                sb_start = int(s * 60)
+                sb_end = sb_start + 30
+                sov = max(0, min(sb_end, r_end) - max(sb_start, r_start))
+                if sov <= 0:
+                    continue
+                if is_blocked:
+                    hstats[d][s]["blocked"] += sov
+                elif is_open:
+                    hstats[d][s]["open"] += sov
 
     out = {}
     for d in sorted(stats.keys()):
@@ -130,7 +142,8 @@ def parse_matrix_excel(df: pd.DataFrame, year: int, month: int) -> dict:
             # Usable only if open >= 30 mins and not mostly blocked
             if op >= 30 and bl == 0:
                 open_hours.append(h)
-        out[date_iso] = {"openHours": open_hours}
+        open_slots = [s for s in HALF_SLOTS if hstats[d][s]["open"] >= 15 and hstats[d][s]["blocked"] == 0]
+        out[date_iso] = {"openHours": open_hours, "openSlots": open_slots}
     return out
 
 
