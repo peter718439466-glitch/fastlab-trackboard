@@ -1403,6 +1403,7 @@
           state.dateIdx = Number(btn.dataset.calIdx);
           closeCalendarModal();
           renderAll();
+          if (state.detailVenueId) renderVenueDetail();
         });
       });
     }
@@ -1452,7 +1453,7 @@
 
       document.getElementById('vdName').textContent = zh ? v.nameZh : v.nameEn;
       document.getElementById('vdMeta').textContent = `${zh ? v.distZh : v.distEn} · ${zh ? v.specZh : v.specEn}`;
-      document.getElementById('vdDateTxt').textContent = zh ? dateObj.fullZh.replace(' · 今日','') : dateObj.fullEn;
+      document.getElementById('vdDateTxt').textContent = zh ? dateObj.fullZh : dateObj.fullEn;
       document.getElementById('vdFavTxt').textContent = isFav ? (zh ? '已收藏' : 'Saved') : (zh ? '收藏' : 'Save');
 
       const telEl = document.getElementById('vdTel');
@@ -1620,6 +1621,7 @@
         state.dateIdx = TODAY_IDX;
         closeCalendarModal();
         renderAll();
+        if (state.detailVenueId) renderVenueDetail();
       });
       document.getElementById('calBtnClose').addEventListener('click', closeCalendarModal);
       document.getElementById('calendarModal').addEventListener('click', e => {
