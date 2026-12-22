@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-23 00:45 HKT",
+  "updatedAt": "2026-12-23 00:51 HKT",
   "source": "https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38",
   "venues": {
     "wan-chai": {
@@ -38300,7 +38300,257 @@
         "2026-12": "https://www.lcsd.gov.hk/file_upload_clpss/leisure_facilities/lsb/jogging/1060_202612.xlsx",
         "2027-01": "https://www.lcsd.gov.hk/file_upload_clpss/leisure_facilities/lsb/jogging/1060_202701.xlsx"
       },
-      "detailUrl": ""
+      "detailUrl": "",
+      "subDays": {
+        "2026-12-01": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2026-12-02": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2026-12-03": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2026-12-04": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2026-12-05": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2026-12-06": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2026-12-07": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2026-12-08": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2026-12-09": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2026-12-10": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2026-12-11": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2026-12-12": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2026-12-13": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2026-12-14": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2026-12-15": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2026-12-16": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2026-12-17": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2026-12-18": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2026-12-19": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2026-12-20": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2026-12-21": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2026-12-22": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2026-12-23": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2026-12-24": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2026-12-25": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2026-12-26": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2026-12-27": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2026-12-28": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2026-12-29": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2026-12-30": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2026-12-31": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2027-01-01": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2027-01-02": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2027-01-03": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2027-01-04": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2027-01-05": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2027-01-06": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2027-01-07": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2027-01-08": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2027-01-09": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2027-01-10": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2027-01-11": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2027-01-12": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2027-01-13": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2027-01-14": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2027-01-15": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2027-01-16": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2027-01-17": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2027-01-18": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2027-01-19": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2027-01-20": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2027-01-21": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2027-01-22": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2027-01-23": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2027-01-24": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2027-01-25": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2027-01-26": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2027-01-27": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2027-01-28": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2027-01-29": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2027-01-30": {
+          "openHours": [],
+          "openSlots": []
+        },
+        "2027-01-31": {
+          "openHours": [],
+          "openSlots": []
+        }
+      }
     }
   },
   "errors": {}
