@@ -1,14 +1,6 @@
 #!/usr/bin/env python3
 """
-FastLab TrackBoard — LCSD Official Jogging Timetable Excel Scraper
-Automatically fetches the official Excel (.xls / .xlsx) files from each
-of the 22 Hong Kong LCSD sports grounds on lcsd.gov.hk and generates
-schedules.json (green=open, dark-grey=closed).
-
-Excluded per FastLab coach requirements:
-- 元朗大球場 (Yuen Long Stadium)
-- 長洲運動場 (Cheung Chau Sports Ground)
-- 粉嶺遊樂場 (Fanling Recreation Ground)
+FastLab TrackBoard — LCSD Official Jogging Timetable Excel Scraper (v2 Matrix A/L/B/M Parser)
 """
 import io
 import json
@@ -23,10 +15,9 @@ import pandas as pd
 HKT = timezone(timedelta(hours=8))
 LCSD_LIST_URL = "https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38"
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (compatible; FastLab-TrackBoard/1.0; +https://github.com)"
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
 }
 
-# Mapping LCSD Chinese venue names -> FastLab TrackBoard venue IDs (22 venues)
 VENUE_NAME_TO_ID = {
     "灣仔運動場": "wan-chai",
     "銅鑼灣運動場": "causeway-bay",
@@ -52,138 +43,171 @@ VENUE_NAME_TO_ID = {
     "將軍澳運動場": "tseung-kwan-o",
 }
 
-HOURS = list(range(6, 23))  # 06:00 to 22:00
+HOURS = list(range(6, 23))  # 06:00 - 22:00
 TIME_RANGE_RE = re.compile(r"(\d{1,2})[:：](\d{2})\s*[-–—至to]+\s*(\d{1,2})[:：](\d{2})")
 
 
-def parse_excel_to_daily_hours(content: bytes, filename: str, year: int, month: int) -> dict:
-    """
-    Parse LCSD accessible Excel jogging timetable into:
-    { "YYYY-MM-DD": { "openHours": [6,7,...], "raw": "..." } }
-    """
-    ext = "openpyxl" if filename.lower().endswith(".xlsx") else "xlrd"
-    try:
-        df = pd.read_excel(io.BytesIO(content), engine=ext, header=None, dtype=str)
-    except Exception:
-        # Fallback try both engines
-        df = pd.read_excel(io.BytesIO(content), header=None, dtype=str)
+def extract_month_year(text: str, url: str):
+    m = re.search(r"(20\d{2})\s*年\s*(\d{1,2})\s*月", text)
+    if m:
+        return int(m.group(1)), int(m.group(2))
+    m = re.search(r"(\d{1,2})\s*/\s*(20\d{2})", text)
+    if m:
+        return int(m.group(2)), int(m.group(1))
+    m = re.search(r"(20\d{2})[-_]?(\d{2})", url)
+    if m:
+        return int(m.group(1)), int(m.group(2))
+    now = datetime.now(HKT)
+    return now.year, now.month
 
-    df = df.fillna("")
-    result = {}
 
-    for _, row in df.iterrows():
-        cells = [str(c).strip() for c in row.tolist() if str(c).strip()]
-        if not cells:
-            continue
-        joined = " ".join(cells)
+def parse_matrix_excel(df: pd.DataFrame, year: int, month: int) -> dict:
+    """Parse LCSD A/L/B/M matrix timetable (columns=days 1..31, rows=30-min slots)."""
+    header_row_idx = None
+    day_cols = {}  # col_idx -> day_num
 
-        # Match day number in first cell (e.g. "22", "22日", "2026-12-22", "22/12/2026")
-        day_num = None
-        first = cells[0]
-        m_iso = re.match(r"^(\d{4})[-/](\d{1,2})[-/](\d{1,2})", first)
-        m_dmy = re.match(r"^(\d{1,2})[-/](\d{1,2})[-/](\d{4})", first)
-        m_day = re.match(r"^(\d{1,2})(?:日|\s|$|\()", first)
-
-        if m_iso:
-            y, m, d = int(m_iso.group(1)), int(m_iso.group(2)), int(m_iso.group(3))
-            if y == year and m == month:
-                day_num = d
-        elif m_dmy:
-            d, m, y = int(m_dmy.group(1)), int(m_dmy.group(2)), int(m_dmy.group(3))
-            if y == year and m == month:
-                day_num = d
-        elif m_day:
-            cand = int(m_day.group(1))
-            if 1 <= cand <= 31:
-                day_num = cand
-
-        if not day_num:
-            continue
-
-        date_iso = f"{year:04d}-{month:02d}-{day_num:02d}"
-
-        # Check if explicitly closed all day
-        if any(kw in joined for kw in ["暫停開放", "關閉", "不開放", "維修", "保養日"]):
-            # Still parse if there are explicit open ranges on the same row
-            ranges = TIME_RANGE_RE.findall(joined)
-            if not ranges:
-                result[date_iso] = {"openHours": [], "raw": joined[:120]}
+    for r_idx in range(min(20, len(df))):
+        row_vals = [str(x).strip() for x in df.iloc[r_idx].tolist()]
+        cand = {}
+        for c_idx, val in enumerate(row_vals):
+            if not val:
                 continue
+            m = re.match(r"^(\d{1,2})(?:\s|$|週|星期|日|Mon|Tue|Wed|Thu|Fri|Sat|Sun)", val, re.I)
+            if m:
+                d = int(m.group(1))
+                if 1 <= d <= 31 and d not in cand.values():
+                    cand[c_idx] = d
+        if len(cand) >= 15:
+            header_row_idx = r_idx
+            day_cols = cand
+            break
 
-        # Extract all open time ranges e.g. 06:30–10:00, 18:00–22:30
-        open_set = set()
-        for h1, m1, h2, m2 in TIME_RANGE_RE.findall(joined):
-            sh, sm, eh, em = int(h1), int(m1), int(h2), int(m2)
-            # Mark an hour block as usable if >= 30 mins of that hour is open
+    if header_row_idx is None:
+        return {}
+
+    # Track per-day open/blocked minutes inside each hour block
+    stats = {d: {h: {"open": 0, "blocked": 0} for h in HOURS} for d in day_cols.values()}
+
+    for r_idx in range(header_row_idx + 1, len(df)):
+        row = [str(x).strip() for x in df.iloc[r_idx].tolist()]
+        if not any(row):
+            continue
+        time_cell = row[0] if row else ""
+        tm = TIME_RANGE_RE.search(time_cell)
+        if not tm:
+            continue
+        sh, sm, eh, em = int(tm.group(1)), int(tm.group(2)), int(tm.group(3)), int(tm.group(4))
+        r_start, r_end = sh * 60 + sm, eh * 60 + em
+        if r_end <= r_start:
+            continue
+
+        for c_idx, d in day_cols.items():
+            if c_idx >= len(row):
+                continue
+            code = row[c_idx].upper().strip()
+            # Take primary single letter if present
+            letter = code[0] if code else ""
+            is_open = letter in ("A", "L") or ("緩步跑" in code) or ("外" in code)
+            is_blocked = letter in ("B", "M") or ("團體" in code) or ("關閉" in code) or ("維修" in code)
+
             for h in HOURS:
-                b_start = h * 60
-                b_end = (h + 1) * 60
-                r_start = sh * 60 + sm
-                r_end = eh * 60 + em
-                overlap = max(0, min(b_end, r_end) - max(b_start, r_start))
-                if overlap >= 30:
-                    open_set.add(h)
+                b_start, b_end = h * 60, (h + 1) * 60
+                ov = max(0, min(b_end, r_end) - max(b_start, r_start))
+                if ov <= 0:
+                    continue
+                if is_blocked:
+                    stats[d][h]["blocked"] += ov
+                elif is_open:
+                    stats[d][h]["open"] += ov
 
-        if open_set or "暫停" in joined or "不開放" in joined:
-            result[date_iso] = {
-                "openHours": sorted(open_set),
-                "raw": " / ".join(cells[1:])[:160],
-            }
+    out = {}
+    for d in sorted(stats.keys()):
+        date_iso = f"{year:04d}-{month:02d}-{d:02d}"
+        open_hours = []
+        for h in HOURS:
+            op = stats[d][h]["open"]
+            bl = stats[d][h]["blocked"]
+            # Usable only if open >= 30 mins and not mostly blocked
+            if op >= 30 and bl == 0:
+                open_hours.append(h)
+        out[date_iso] = {"openHours": open_hours}
+    return out
 
-    return result
+
+def parse_excel_file(content: bytes, url: str, fallback_year: int, fallback_month: int) -> dict:
+    ext = "openpyxl" if url.lower().endswith(".xlsx") else "xlrd"
+    try:
+        sheets = pd.read_excel(io.BytesIO(content), engine=ext, sheet_name=None, header=None, dtype=str)
+    except Exception:
+        sheets = pd.read_excel(io.BytesIO(content), sheet_name=None, header=None, dtype=str)
+
+    all_days = {}
+    for sname, df in sheets.items():
+        df = df.fillna("")
+        top_text = " ".join(str(x) for x in df.iloc[:3].values.flatten() if str(x).strip())
+        y, m = extract_month_year(top_text, url) if ("20" in top_text) else (fallback_year, fallback_month)
+        parsed = parse_matrix_excel(df, y, m)
+        if parsed:
+            all_days.update(parsed)
+    return all_days
 
 
-def fetch_venue_excel_links() -> dict:
-    """
-    Scrape LCSD Sports Grounds page to collect Excel timetable URLs per venue.
-    Returns: { venue_id: [ (year, month, url), ... ] }
-    """
+def discover_venue_links():
+    """Find Excel links directly on ftid=38 AND inside individual venue pages."""
+    links_by_venue = {vid: [] for vid in VENUE_NAME_TO_ID.values()}
+    detail_pages = {}  # vid -> url
+
     resp = requests.get(LCSD_LIST_URL, headers=HEADERS, timeout=30)
     resp.raise_for_status()
     soup = BeautifulSoup(resp.text, "html.parser")
 
-    links_by_venue = {vid: [] for vid in VENUE_NAME_TO_ID.values()}
-    text_blocks = soup.find_all(["h2", "h3", "h4", "div", "table"])
+    def scan_soup_for_excel(s, vid_hint=None):
+        for a in s.find_all("a", href=True):
+            href = a["href"]
+            if not re.search(r"\.(xls|xlsx)(\?|$)", href, re.I):
+                continue
+            full_url = urljoin(LCSD_LIST_URL, href)
+            label = a.get_text(" ", strip=True)
+            vid = vid_hint
+            if not vid:
+                parent = a
+                for _ in range(8):
+                    parent = parent.parent
+                    if parent is None:
+                        break
+                    pt = parent.get_text(" ", strip=True)
+                    for vn, v_id in VENUE_NAME_TO_ID.items():
+                        if vn in pt:
+                            vid = v_id
+                            break
+                    if vid:
+                        break
+            if vid:
+                y, m = extract_month_year(label, full_url)
+                links_by_venue[vid].append((y, m, full_url))
 
-    # Walk all anchor tags ending in .xls or .xlsx
+    scan_soup_for_excel(soup)
+
+    # Collect individual venue detail page links
     for a in soup.find_all("a", href=True):
+        txt = a.get_text(" ", strip=True)
         href = a["href"]
-        if not re.search(r"\.(xls|xlsx)(\?|$)", href, re.I):
+        if "fid=" not in href and "Details.do" not in href:
             continue
-        full_url = urljoin(LCSD_LIST_URL, href)
-        label = a.get_text(" ", strip=True)
+        for vn, vid in VENUE_NAME_TO_ID.items():
+            if vn in txt and vid not in detail_pages:
+                detail_pages[vid] = urljoin(LCSD_LIST_URL, href)
 
-        # Find nearest preceding heading/section containing a known venue name
-        venue_id = None
-        parent = a
-        for _ in range(8):
-            parent = parent.parent
-            if parent is None:
-                break
-            p_text = parent.get_text(" ", strip=True)
-            for vname, vid in VENUE_NAME_TO_ID.items():
-                if vname in p_text:
-                    venue_id = vid
-                    break
-            if venue_id:
-                break
-
-        if not venue_id:
+    # Fetch individual venue pages that still have no Excel links
+    for vid, durl in detail_pages.items():
+        if links_by_venue[vid] or vid == "wan-chai":
             continue
-
-        # Parse MM/YYYY from link text or URL
-        m = re.search(r"(\d{1,2})\s*/\s*(20\d{2})", label) or re.search(r"(20\d{2})[-_]?(\d{2})", full_url)
-        if m:
-            g1, g2 = int(m.group(1)), int(m.group(2))
-            if g1 > 2000:
-                year, month = g1, g2
-            else:
-                month, year = g1, g2
-        else:
-            now = datetime.now(HKT)
-            year, month = now.year, now.month
-
-        links_by_venue[venue_id].append((year, month, full_url))
+        try:
+            r = requests.get(durl, headers=HEADERS, timeout=20)
+            r.raise_for_status()
+            scan_soup_for_excel(BeautifulSoup(r.text, "html.parser"), vid_hint=vid)
+        except Exception as e:
+            print(f"  WARN page {vid}: {e}")
 
     return links_by_venue
 
@@ -193,16 +217,14 @@ def main():
     output = {
         "updatedAt": now_hkt.strftime("%Y-%m-%d %H:%M HKT"),
         "source": LCSD_LIST_URL,
-        "venues": {},
+        "venues": {"wan-chai": {"nonPublic": True, "days": {}}},
         "errors": {},
     }
 
-    # Wan Chai SG officially has no public jogging hours
-    output["venues"]["wan-chai"] = {"nonPublic": True, "days": {}}
+    print(f"[{output['updatedAt']}] Discovering LCSD Excel files...")
+    links_by_venue = discover_venue_links()
 
-    print(f"[{output['updatedAt']}] Fetching LCSD sports grounds Excel index...")
-    links_by_venue = fetch_venue_excel_links()
-
+    total_days = 0
     for vid, items in links_by_venue.items():
         if vid == "wan-chai":
             continue
@@ -215,19 +237,19 @@ def main():
             try:
                 r = requests.get(url, headers=HEADERS, timeout=25)
                 r.raise_for_status()
-                parsed = parse_excel_to_daily_hours(r.content, url, year, month)
+                parsed = parse_excel_file(r.content, url, year, month)
                 days_map.update(parsed)
                 print(f"  OK {vid} ({year}-{month:02d}): {len(parsed)} days")
             except Exception as e:
                 err = f"{url}: {e}"
                 output["errors"].setdefault(vid, []).append(err)
                 print(f"  ERR {vid}: {err}")
-
+        total_days += len(days_map)
         output["venues"][vid] = {"nonPublic": False, "days": days_map}
 
+    print(f"Total parsed venue-days: {total_days}")
     with open("schedules.json", "w", encoding="utf-8") as f:
         json.dump(output, f, ensure_ascii=False, indent=2)
-    print("Saved schedules.json successfully.")
 
 
 if __name__ == "__main__":
