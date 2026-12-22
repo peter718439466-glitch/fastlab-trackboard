@@ -44,6 +44,21 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="FastLab 場表" />
+<style id="vdAnimStyles">
+  #venueDetailPage {
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    -webkit-transition: -webkit-transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    transform: translateX(100%);
+    -webkit-transform: translateX(100%);
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+  #venueDetailPage.vd-open {
+    transform: translateX(0);
+    -webkit-transform: translateX(0);
+    opacity: 1;
+  }
+</style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -1471,7 +1486,7 @@ const VENUE_OFFICIAL_URLS = {"wan-chai": "https://www.lcsd.gov.hk/clpss/tc/webAp
     function openVenueDetail(vid) {
       state.detailVenueId = vid;
       renderVenueDetail();
-      document.getElementById('venueDetailPage').classList.remove('hidden');
+      document.getElementById('venueDetailPage').classList.remove('hidden'); requestAnimationFrame(() => { const _p = document.getElementById('venueDetailPage'); if (_p) _p.classList.add('vd-open'); });
       try { if (!window.__vdPushed) { history.pushState({ vd: true }, ''); window.__vdPushed = true; } } catch (e) {}
       document.body.style.overflow = 'hidden';
       const el = document.getElementById('venueDetailPage');
@@ -1480,7 +1495,7 @@ const VENUE_OFFICIAL_URLS = {"wan-chai": "https://www.lcsd.gov.hk/clpss/tc/webAp
 
     function closeVenueDetail() {
       state.detailVenueId = null;
-      document.getElementById('venueDetailPage').classList.add('hidden');
+      const _p = document.getElementById('venueDetailPage'); if (_p && _p.classList.contains('vd-open')) { _p.classList.remove('vd-open'); setTimeout(() => { if (!_p.classList.contains('vd-open')) _p.classList.add('hidden'); }, 260); } else { document.getElementById('venueDetailPage').classList.add('hidden'); }
       if (window.__vdPushed) {
         window.__vdPushed = false;
       }
