@@ -20,6 +20,7 @@
     /* Simplified 2-Color System */
     .cell-open   { background-color: #f97316; } /* 綠色：可使用 */
     .cell-range  { box-shadow: inset 0 0 0 2px #0284c7, 0 0 0 1px #bae6fd; z-index: 1; position: relative; }
+    .cell-unknown { background-color: #cbd5e1; } /* 淺灰：未公佈 / 待確認 */
     .cell-closed { background-color: #334155; } /* 深灰色：不能使用 */
 
     .cell-selected {
@@ -52,7 +53,7 @@
               FastLab 全港運動場開放時間板
             </h1>
             <p id="appSubtitle" class="text-[11px] text-slate-300 leading-snug">
-              22 個運動場 · 橙格可使用 / 深灰格不能使用
+              22 個運動場 · 橙：可使用 / 深灰：不能使用 / 淺灰：未公佈
             </p>
           </div>
         </div>
@@ -146,6 +147,10 @@
         <span class="inline-flex items-center gap-1.5">
           <span class="w-3.5 h-3.5 rounded-sm cell-closed"></span>
           <span id="legClosed">不能使用（關閉 / 不開放）</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="w-3.5 h-3.5 rounded-sm cell-unknown"></span>
+          <span id="legUnknown">未公佈 / 待確認</span>
         </span>
       </div>
 
@@ -677,7 +682,7 @@
           LIVE_EXCEL_DATA = data;
           const tip = document.getElementById('tipText');
           if (tip && data.updatedAt) {
-            tip.innerHTML = `已自動同步康文署官方 <b>Excel 緩步跑時間表</b>（更新時間：${data.updatedAt}）。<b>橙格可使用 / 深灰格不能使用</b>；點任何一行可睇附近最近 3 個開放場地。`;
+            tip.innerHTML = `已自動同步康文署官方 <b>Excel 緩步跑時間表</b>（更新時間：${data.updatedAt}）。<b>橙：可使用 / 深灰：不能使用 / 淺灰：未公佈</b>；點任何一行可睇附近最近 3 個開放場地。`;
           }
           const ft = document.getElementById('lastUpdatedFooter');
           if (ft) {
@@ -707,6 +712,9 @@
         if (dRec && Array.isArray(dRec.openHours)) {
           return dRec.openHours.includes(h) ? 'open' : 'closed';
         }
+        // Live Excel loaded, but this venue/date is not published yet (e.g. Jan 2027)
+        if (v.closure && inRange(dateObj.iso, v.closure.from, v.closure.to)) return 'closed';
+        if (dateObj.iso !== '2026-12-22') return 'unknown';
       }
       return getStatus(v, dateObj, h).status;
     }
@@ -724,6 +732,7 @@
         }
       }
       if (v.closure && inRange(dateObj.iso, v.closure.from, v.closure.to)) return { status: 'closed', closure: true };
+      if (LIVE_EXCEL_DATA && dateObj.iso !== '2026-12-22') return { status: 'unknown', tba: true };
       if (dateObj.iso === '2026-12-22') {
         const ver = getVerifiedToday20261222(v.id, hour);
         if (ver) return { status: ver, verified: true };
@@ -917,7 +926,7 @@
       const dateObj = DATES[state.dateIdx];
       document.getElementById('btnLang').textContent = zh ? 'Eng' : '中';
       document.getElementById('appTitle').textContent = zh ? 'FastLab 全港運動場開放時間板' : 'FastLab HK Track Availability Board';
-      document.getElementById('appSubtitle').textContent = zh ? '22 個運動場 · 橙格可使用 / 深灰格不能使用' : '22 tracks · Orange = Open / Dark Grey = Unavailable';
+      document.getElementById('appSubtitle').textContent = zh ? '22 個運動場 · 橙：可使用 / 深灰：不能使用 / 淺灰：未公佈' : '22 tracks · Orange = Open / Dark Grey = Closed / Light Grey = TBA';
       const dtSpan = document.getElementById('btnDateTodayText');
       if (dtSpan) dtSpan.textContent = zh ? dateObj.labelZh : dateObj.labelEn;
       document.getElementById('favBtnText').textContent = zh ? '最愛' : 'Favs';
@@ -1051,21 +1060,22 @@
       rowsEl.innerHTML = venues.map(v => {
         const cur = getStatus(v, dateObj, state.focusHour);
         const isOpen = cur.status === 'open';
-        const chipCls = isOpen ? 'bg-orange-100 text-orange-800' : 'bg-slate-700 text-white';
-        const chipTxt = isOpen ? (zh ? '可用' : 'Open') : (zh ? '不可用' : 'Closed');
+        const isUnknown = cur.status === 'unknown';
+        const chipCls = isOpen ? 'bg-orange-100 text-orange-800' : (isUnknown ? 'bg-slate-200 text-slate-600' : 'bg-slate-700 text-white');
+        const chipTxt = isOpen ? (zh ? '可用' : 'Open') : (isUnknown ? (zh ? '未公佈' : 'TBA') : (zh ? '不可用' : 'Closed'));
         const isExp = state.expandedId === v.id;
         const isFav = state.favorites.has(v.id);
 
         const bars = HOURS.map(h => {
           const s1 = getHalfStatus(v, dateObj, h);
           const s2 = getHalfStatus(v, dateObj, h + 0.5);
-          const c1 = s1 === 'open' ? 'cell-open' : 'cell-closed';
-          const c2 = s2 === 'open' ? 'cell-open' : 'cell-closed';
+          const c1 = s1 === 'open' ? 'cell-open' : (s1 === 'unknown' ? 'cell-unknown' : 'cell-closed');
+          const c2 = s2 === 'open' ? 'cell-open' : (s2 === 'unknown' ? 'cell-unknown' : 'cell-closed');
           const inRangeSel = activeR && h >= activeR.start && h <= activeR.end;
           const selCls = inRangeSel ? 'cell-range rounded-sm' : (h === state.focusHour ? 'cell-selected rounded-sm' : 'rounded-[2px]');
           const hh = String(h).padStart(2,'0');
           const hhNext = String(h + 1).padStart(2,'0');
-          const title = `${hh}:00–${hh}:30 ${s1==='open'?(zh?'可用':'Open'):(zh?'不可用':'Closed')} | ${hh}:30–${hhNext}:00 ${s2==='open'?(zh?'可用':'Open'):(zh?'不可用':'Closed')}`;
+          const title = `${hh}:00–${hh}:30 ${s1==='open'?(zh?'可用':'Open'):(s1==='unknown'?(zh?'未公佈':'TBA'):(zh?'不可用':'Closed'))} | ${hh}:30–${hhNext}:00 ${s2==='open'?(zh?'可用':'Open'):(s2==='unknown'?(zh?'未公佈':'TBA'):(zh?'不可用':'Closed'))}`;
           return `<div class="h-6 flex overflow-hidden ${selCls} transition-transform cursor-pointer" data-cell-venue="${v.id}" data-cell-hour="${h}" title="${title}"><div class="w-1/2 h-full ${c1}"></div><div class="w-1/2 h-full ${c2}"></div></div>`;
         }).join('');
 
