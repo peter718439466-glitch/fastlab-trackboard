@@ -102,8 +102,7 @@ def parse_matrix_excel(df: pd.DataFrame, year: int, month: int) -> dict:
         row = [str(x).strip() for x in df.iloc[r_idx].tolist()]
         if not any(row):
             continue
-        time_cell = row[0] if row else ""
-        tm = TIME_RANGE_RE.search(time_cell)
+        tm = next((_m for _c in row[:4] if (_m := TIME_RANGE_RE.search(_c))), None)
         if not tm:
             continue
         sh, sm, eh, em = int(tm.group(1)), int(tm.group(2)), int(tm.group(3)), int(tm.group(4))
