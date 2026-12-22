@@ -18,7 +18,7 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
     /* Simplified 2-Color System */
-    .cell-open   { background-color: #10b981; } /* 綠色：可使用 */
+    .cell-open   { background-color: #f97316; } /* 綠色：可使用 */
     .cell-range  { box-shadow: inset 0 0 0 2px #0284c7, 0 0 0 1px #bae6fd; z-index: 1; position: relative; }
     .cell-closed { background-color: #334155; } /* 深灰色：不能使用 */
 
@@ -52,7 +52,7 @@
               FastLab 全港運動場開放時間板
             </h1>
             <p id="appSubtitle" class="text-[11px] text-slate-300 leading-snug">
-              22 個運動場 · 綠格可使用 / 深灰格不能使用
+              22 個運動場 · 橙格可使用 / 深灰格不能使用
             </p>
           </div>
         </div>
@@ -63,7 +63,7 @@
               <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
             </button>
             <button id="btnDateToday" class="px-2 py-0.5 rounded hover:bg-slate-700 text-[11px] font-bold text-white whitespace-nowrap inline-flex items-center gap-1 transition" title="點擊開啟月曆選擇日期">
-              <i data-lucide="calendar" class="w-3 h-3 text-emerald-400"></i>
+              <i data-lucide="calendar" class="w-3 h-3 text-orange-400"></i>
               <span id="btnDateTodayText">今日 12/22 週二</span>
             </button>
             <button id="btnNextDay" class="w-6 h-6 flex items-center justify-center rounded hover:bg-slate-700 text-slate-300" aria-label="下一日">
@@ -83,7 +83,7 @@
       <!-- Region & Quick Filter Row -->
       <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-1.5 py-0.5">
-          <button data-region="ALL" class="reg-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500 text-slate-950 transition whitespace-nowrap">
+          <button data-region="ALL" class="reg-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-orange-500 text-slate-950 transition whitespace-nowrap">
             全港 (22)
           </button>
           <button data-region="HK" class="reg-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300 hover:text-white transition whitespace-nowrap">
@@ -105,7 +105,7 @@
 
         <div class="relative w-full sm:w-48">
           <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-          <input id="searchInput" type="text" placeholder="搜尋場地或地區..." class="w-full pl-8 pr-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400 transition" />
+          <input id="searchInput" type="text" placeholder="搜尋場地或地區..." class="w-full pl-8 pr-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-orange-400 transition" />
         </div>
       </div>
     </div>
@@ -118,10 +118,10 @@
     <div class="bg-white rounded-xl border border-slate-200 px-3 py-2 shadow-sm space-y-2">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
-          <span id="monthBannerBadge" class="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-800">
+          <span id="monthBannerBadge" class="px-2 py-0.5 rounded-md bg-orange-50 border border-orange-200 text-[11px] font-bold text-orange-800">
             今個月：12月
           </span>
-          <select id="monthSelect" aria-label="選擇月份" class="px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800 focus:outline-none focus:border-emerald-500">
+          <select id="monthSelect" aria-label="選擇月份" class="px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800 focus:outline-none focus:border-orange-500">
             <option value="2026-12">2026年12月（今個月）</option>
             <option value="2027-01">2027年1月</option>
           </select>
@@ -152,7 +152,7 @@
       <div class="flex flex-wrap items-center gap-2 text-[11px]">
         <span id="focusTimeLabel" class="font-bold text-slate-900">檢視時間：19:00</span>
         <span id="focusStats" class="flex items-center gap-1 font-bold"></span>
-        <button id="btnShowAvailRange" class="hidden px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-sm transition inline-flex items-center gap-1">
+        <button id="btnShowAvailRange" class="hidden px-2.5 py-1 rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-[11px] font-bold shadow-sm transition inline-flex items-center gap-1">
           <i data-lucide="list-checks" class="w-3.5 h-3.5"></i>
           <span id="btnShowAvailRangeText">列出可用場地</span>
         </button>
@@ -164,7 +164,7 @@
 
     <!-- Tip / Grounding Banner -->
     <div class="flex items-start gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200 text-[11px] text-slate-600 shadow-sm">
-      <i data-lucide="info" class="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5"></i>
+      <i data-lucide="info" class="w-3.5 h-3.5 text-orange-600 shrink-0 mt-0.5"></i>
       <span id="tipText">
         已核對今日 <b>(12/22 週二)</b> 康文署及各場地公布嘅公眾開放時間（已剔除元朗大球場、長洲運動場、粉嶺遊樂場）。點上方小時（06–22）移動藍色檢視線；<b>點任何一行運動場</b>可睇準確開放時段、官方連結及<b>附近最近 3 個可使用運動場</b>。未來日期色塊屬示範排期。
       </span>
@@ -222,9 +222,9 @@
         <p class="text-slate-600 leading-relaxed">
           可貼上整理好的 CSV 或 JSON（格式：<code>venueId,YYYY-MM-DD,hour,status</code>，status 為 <code>open</code> 或 <code>closed</code>）。
         </p>
-        <textarea id="importTextarea" rows="5" placeholder="sha-tin,2026-12-22,19,open&#10;tai-po,2026-12-22,14,closed" class="w-full p-2.5 rounded-xl border border-slate-200 font-mono text-[11px] focus:outline-none focus:ring-2 focus:ring-emerald-500/30"></textarea>
+        <textarea id="importTextarea" rows="5" placeholder="sha-tin,2026-12-22,19,open&#10;tai-po,2026-12-22,14,closed" class="w-full p-2.5 rounded-xl border border-slate-200 font-mono text-[11px] focus:outline-none focus:ring-2 focus:ring-orange-500/30"></textarea>
         <div class="flex flex-wrap gap-2">
-          <button id="btnApplyImport" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 transition">套用匯入</button>
+          <button id="btnApplyImport" class="px-3.5 py-2 rounded-xl bg-orange-600 text-white font-bold hover:bg-orange-700 transition">套用匯入</button>
           <button id="btnExportJson" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-800 font-bold hover:bg-slate-200 transition">複製手動修改 JSON</button>
           <button id="btnClearAllOv" class="px-3.5 py-2 rounded-xl bg-slate-800 text-white font-bold hover:bg-slate-900 transition ml-auto">清除全部修改</button>
         </div>
@@ -244,7 +244,7 @@
         </button>
         <div class="text-center">
           <div id="calMonthTitle" class="text-sm font-extrabold leading-tight">2026年12月</div>
-          <div id="calMonthSub" class="text-[10px] font-semibold text-emerald-400 mt-0.5">今個月</div>
+          <div id="calMonthSub" class="text-[10px] font-semibold text-orange-400 mt-0.5">今個月</div>
         </div>
         <button id="calNextMonth" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-200 disabled:opacity-30 transition" aria-label="下一個月">
           <i data-lucide="chevron-right" class="w-4 h-4"></i>
@@ -257,7 +257,7 @@
       </div>
 
       <div class="px-3.5 pb-3.5 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
-        <button id="calBtnToday" class="px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold hover:bg-emerald-100 transition">
+        <button id="calBtnToday" class="px-3 py-1.5 rounded-lg bg-orange-50 border border-orange-200 text-orange-800 text-[11px] font-bold hover:bg-orange-100 transition">
           返今日 12/22
         </button>
         <button id="calBtnClose" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold hover:bg-slate-200 transition">
@@ -274,7 +274,7 @@
       <div class="bg-slate-900 text-white px-4 py-3 flex items-start justify-between gap-2 shrink-0">
         <div>
           <div id="availModalTitle" class="text-sm font-extrabold">該時段可使用運動場</div>
-          <div id="availModalSub" class="text-[11px] font-semibold text-emerald-400 mt-0.5"></div>
+          <div id="availModalSub" class="text-[11px] font-semibold text-orange-400 mt-0.5"></div>
         </div>
         <button id="btnCloseAvailModal" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-200 shrink-0" aria-label="關閉">
           <i data-lucide="x" class="w-4 h-4"></i>
@@ -677,12 +677,12 @@
           LIVE_EXCEL_DATA = data;
           const tip = document.getElementById('tipText');
           if (tip && data.updatedAt) {
-            tip.innerHTML = `已自動同步康文署官方 <b>Excel 緩步跑時間表</b>（更新時間：${data.updatedAt}）。<b>綠格可使用 / 深灰格不能使用</b>；點任何一行可睇附近最近 3 個開放場地。`;
+            tip.innerHTML = `已自動同步康文署官方 <b>Excel 緩步跑時間表</b>（更新時間：${data.updatedAt}）。<b>橙格可使用 / 深灰格不能使用</b>；點任何一行可睇附近最近 3 個開放場地。`;
           }
           const ft = document.getElementById('lastUpdatedFooter');
           if (ft) {
             const ts = data.updatedAt || data.updated_at || '未知時間';
-            ft.innerHTML = `<span class="text-emerald-700 font-bold">● 已同步康文署官方 Excel</span> ｜ 最後更新：<b>${ts}</b>`;
+            ft.innerHTML = `<span class="text-orange-700 font-bold">● 已同步康文署官方 Excel</span> ｜ 最後更新：<b>${ts}</b>`;
           }
           renderAll();
         }
@@ -873,14 +873,14 @@
           return `<div class="rounded-xl border border-slate-200 bg-slate-50/70 p-2.5 flex items-start justify-between gap-2">
             <div class="min-w-0">
               <div class="flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
-                <button data-avail-jump="${v.id}" class="text-xs font-extrabold text-slate-900 hover:text-emerald-700 truncate text-left">${zh ? v.nameZh : v.nameEn}</button>
+                <span class="w-2 h-2 rounded-full bg-orange-500 shrink-0"></span>
+                <button data-avail-jump="${v.id}" class="text-xs font-extrabold text-slate-900 hover:text-orange-700 truncate text-left">${zh ? v.nameZh : v.nameEn}</button>
               </div>
               <div class="text-[10px] text-slate-500 mt-0.5">${zh ? v.distZh : v.distEn} · ${zh ? v.specZh : v.specEn}</div>
-              <div class="text-[10px] font-semibold text-emerald-700 mt-0.5">${hrsTxt}</div>
+              <div class="text-[10px] font-semibold text-orange-700 mt-0.5">${hrsTxt}</div>
             </div>
             <div class="flex flex-col items-end gap-1 shrink-0">
-              <a href="${gmaps}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold hover:bg-emerald-700">${zh ? '導航 ↗' : 'Map ↗'}</a>
+              <a href="${gmaps}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded bg-orange-600 text-white text-[10px] font-bold hover:bg-orange-700">${zh ? '導航 ↗' : 'Map ↗'}</a>
               ${v.phone ? `<a href="tel:${v.phone.replace(/\s+/g,'')}" class="text-[10px] font-semibold text-slate-600 hover:underline">📞 ${v.phone}</a>` : ''}
             </div>
           </div>`;
@@ -917,7 +917,7 @@
       const dateObj = DATES[state.dateIdx];
       document.getElementById('btnLang').textContent = zh ? 'Eng' : '中';
       document.getElementById('appTitle').textContent = zh ? 'FastLab 全港運動場開放時間板' : 'FastLab HK Track Availability Board';
-      document.getElementById('appSubtitle').textContent = zh ? '22 個運動場 · 綠格可使用 / 深灰格不能使用' : '22 tracks · Green = Open / Dark Grey = Unavailable';
+      document.getElementById('appSubtitle').textContent = zh ? '22 個運動場 · 橙格可使用 / 深灰格不能使用' : '22 tracks · Orange = Open / Dark Grey = Unavailable';
       const dtSpan = document.getElementById('btnDateTodayText');
       if (dtSpan) dtSpan.textContent = zh ? dateObj.labelZh : dateObj.labelEn;
       document.getElementById('favBtnText').textContent = zh ? '最愛' : 'Favs';
@@ -962,7 +962,7 @@
       document.querySelectorAll('.reg-btn').forEach(btn => {
         const active = btn.dataset.region === state.region;
         btn.className = active
-          ? 'reg-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500 text-slate-950 transition whitespace-nowrap'
+          ? 'reg-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-orange-500 text-slate-950 transition whitespace-nowrap'
           : 'reg-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300 hover:text-white transition whitespace-nowrap';
         if (btn.dataset.region === 'ALL') btn.textContent = zh ? '全港 (22)' : 'All (22)';
         if (btn.dataset.region === 'HK') btn.textContent = zh ? '港島 (4)' : 'HKI (4)';
@@ -1015,7 +1015,7 @@
         else cClosed++;
       });
       document.getElementById('focusStats').innerHTML = `
-        <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">${zh ? '可用' : 'Open'} ${cOpen}</span>
+        <span class="px-2 py-0.5 rounded bg-orange-100 text-orange-800">${zh ? '可用' : 'Open'} ${cOpen}</span>
         <span class="px-2 py-0.5 rounded bg-slate-700 text-white">${zh ? '不可用' : 'Closed'} ${cClosed}</span>
       `;
       const btnShow = document.getElementById('btnShowAvailRange');
@@ -1030,7 +1030,7 @@
               ? `顯示緊可用 (${cOpen}) · 顯示返全部`
               : `Showing Open (${cOpen}) · Show All`;
           } else {
-            btnShow.className = 'px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-sm transition inline-flex items-center gap-1';
+            btnShow.className = 'px-2.5 py-1 rounded-lg bg-orange-600 hover:bg-orange-700 text-white text-[11px] font-bold shadow-sm transition inline-flex items-center gap-1';
             document.getElementById('btnShowAvailRangeText').textContent = zh
               ? `只顯示 ${formatRangeLabel(activeR)} 可用 (${cOpen})`
               : `Only Open ${formatRangeLabel(activeR)} (${cOpen})`;
@@ -1051,7 +1051,7 @@
       rowsEl.innerHTML = venues.map(v => {
         const cur = getStatus(v, dateObj, state.focusHour);
         const isOpen = cur.status === 'open';
-        const chipCls = isOpen ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-700 text-white';
+        const chipCls = isOpen ? 'bg-orange-100 text-orange-800' : 'bg-slate-700 text-white';
         const chipTxt = isOpen ? (zh ? '可用' : 'Open') : (zh ? '不可用' : 'Closed');
         const isExp = state.expandedId === v.id;
         const isFav = state.favorites.has(v.id);
@@ -1077,11 +1077,11 @@
             const gmaps = `https://www.google.com/maps/dir/?api=1&destination=${a.v.lat},${a.v.lng}`;
             return `<div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200">
               <div class="flex items-center gap-1.5 min-w-0">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
-                <button data-jump="${a.v.id}" class="text-xs font-bold text-slate-900 hover:text-emerald-700 truncate">${zh ? a.v.nameZh : a.v.nameEn}</button>
+                <span class="w-2 h-2 rounded-full bg-orange-500 shrink-0"></span>
+                <button data-jump="${a.v.id}" class="text-xs font-bold text-slate-900 hover:text-orange-700 truncate">${zh ? a.v.nameZh : a.v.nameEn}</button>
                 <span class="text-[10px] font-semibold text-slate-500">${dStr}</span>
               </div>
-              <a href="${gmaps}" target="_blank" rel="noopener noreferrer" class="text-[10px] font-bold text-emerald-700 hover:underline shrink-0">${zh ? '導航 ↗' : 'Map ↗'}</a>
+              <a href="${gmaps}" target="_blank" rel="noopener noreferrer" class="text-[10px] font-bold text-orange-700 hover:underline shrink-0">${zh ? '導航 ↗' : 'Map ↗'}</a>
             </div>`;
           }).join('');
 
@@ -1093,7 +1093,7 @@
             : '';
 
           const hrsLine = dateObj.iso === '2026-12-22'
-            ? `<span class="font-bold text-emerald-700">${zh ? '今日許可：' : 'Today: '}${v.todayHoursZh}</span>`
+            ? `<span class="font-bold text-orange-700">${zh ? '今日許可：' : 'Today: '}${v.todayHoursZh}</span>`
             : `<span>${v.hoursZh}</span>`;
 
           drawer = `<div class="bg-slate-50 border-t border-slate-200 px-3 py-3 space-y-2.5 expand-anim">
@@ -1114,7 +1114,7 @@
 
             <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
               <span class="text-[11px] font-bold text-slate-500 mr-1">${zh ? `手動改 ${String(state.focusHour).padStart(2,'0')}:00：` : `Set ${String(state.focusHour).padStart(2,'0')}:00:`}</span>
-              <button data-ov-venue="${v.id}" data-ov-status="open" class="px-2.5 py-0.5 rounded bg-emerald-500 hover:bg-emerald-600 text-white text-[11px] font-bold">${zh?'可使用':'Open'}</button>
+              <button data-ov-venue="${v.id}" data-ov-status="open" class="px-2.5 py-0.5 rounded bg-orange-500 hover:bg-orange-600 text-white text-[11px] font-bold">${zh?'可使用':'Open'}</button>
               <button data-ov-venue="${v.id}" data-ov-status="closed" class="px-2.5 py-0.5 rounded bg-slate-700 hover:bg-slate-800 text-white text-[11px] font-bold">${zh?'不能使用':'Closed'}</button>
               <button data-ov-clear="${v.id}" class="px-2 py-0.5 rounded text-slate-500 hover:text-slate-800 text-[11px] font-semibold">${zh?'還原':'Reset'}</button>
             </div>
@@ -1236,9 +1236,9 @@
         const active = d.idx === state.dateIdx;
         const dowTxt = zh ? DOW_ZH[d.dow].replace('週','') : DOW_EN[d.dow].slice(0,2);
         const cls = active
-          ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+          ? 'bg-orange-600 text-white border-orange-600 shadow-sm'
           : d.isToday
-            ? 'bg-emerald-50 text-emerald-900 border-emerald-400 hover:bg-emerald-100'
+            ? 'bg-orange-50 text-orange-900 border-orange-400 hover:bg-orange-100'
             : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
         return `<button data-date-idx="${d.idx}" class="shrink-0 min-w-[38px] px-1.5 py-1 rounded-lg border text-center transition ${cls}" title="${zh ? d.fullZh : d.fullEn}">
           <div class="text-[9px] font-semibold opacity-80 leading-none">${d.isToday ? (zh ? '今日' : 'Now') : dowTxt}</div>
@@ -1264,7 +1264,7 @@
       const subEl = document.getElementById('calMonthSub');
       if (subEl) {
         subEl.textContent = m.isCurrent ? (zh ? '今個月' : 'This Month') : (zh ? '下個月' : 'Next Month');
-        subEl.className = m.isCurrent ? 'text-[10px] font-semibold text-emerald-400 mt-0.5' : 'text-[10px] font-semibold text-slate-400 mt-0.5';
+        subEl.className = m.isCurrent ? 'text-[10px] font-semibold text-orange-400 mt-0.5' : 'text-[10px] font-semibold text-slate-400 mt-0.5';
       }
       document.getElementById('calPrevMonth').disabled = state.calMonthIdx <= 0;
       document.getElementById('calNextMonth').disabled = state.calMonthIdx >= MONTHS.length - 1;
@@ -1283,13 +1283,13 @@
       monthDays.forEach(d => {
         const active = d.idx === state.dateIdx;
         const cls = active
-          ? 'bg-emerald-600 text-white font-extrabold shadow-sm'
+          ? 'bg-orange-600 text-white font-extrabold shadow-sm'
           : d.isToday
-            ? 'bg-emerald-50 text-emerald-800 border-2 border-emerald-500 font-extrabold hover:bg-emerald-100'
+            ? 'bg-orange-50 text-orange-800 border-2 border-orange-500 font-extrabold hover:bg-orange-100'
             : 'text-slate-700 hover:bg-slate-100 font-semibold';
         cells += `<button data-cal-idx="${d.idx}" class="h-9 w-full rounded-xl text-xs flex flex-col items-center justify-center leading-none transition ${cls}">
           <span>${d.dayNum}</span>
-          ${d.isToday && !active ? `<span class="text-[8px] font-bold text-emerald-600 mt-0.5">${zh?'今':'Now'}</span>` : ''}
+          ${d.isToday && !active ? `<span class="text-[8px] font-bold text-orange-600 mt-0.5">${zh?'今':'Now'}</span>` : ''}
         </button>`;
       });
       const grid = document.getElementById('calDaysGrid');
