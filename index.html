@@ -677,7 +677,7 @@
       availModalAll: false,
       filterOpenOnly: false,
       detailVenueId: null,
-      focusHour: 19,
+      focusHour: null,
       region: 'ALL',
       favOnly: false,
       only400m: false,
@@ -1024,16 +1024,20 @@
       document.getElementById('legOpen').textContent = zh ? '可使用' : 'Open';
       document.getElementById('legClosed').textContent = zh ? '不能使用（關閉 / 不開放）' : 'Unavailable (Closed / No Public)';
       document.getElementById('colVenueLabel').textContent = zh ? (window.innerWidth < 640 ? '運動場' : '運動場（地區）') : 'Track';
-      document.getElementById('colStatusLabel').textContent = `${String(state.focusHour).padStart(2,'0')}:00`;
+      document.getElementById('colStatusLabel').textContent = state.focusHour !== null ? `${String(state.focusHour).padStart(2,'0')}:00` : '';
       const activeR = getActiveRange();
       if (activeR) {
         document.getElementById('focusTimeLabel').textContent = zh
           ? (state.rangePicking ? `已選開始：${String(activeR.start).padStart(2,'0')}:00（再撳第二格）` : `已選時段：${formatRangeLabel(activeR)}`)
           : (state.rangePicking ? `Start: ${String(activeR.start).padStart(2,'0')}:00 (tap end)` : `Range: ${formatRangeLabel(activeR)}`);
-      } else {
+      } else if (state.focusHour !== null) {
         document.getElementById('focusTimeLabel').textContent = zh
           ? `檢視時間：${String(state.focusHour).padStart(2,'0')}:00`
           : `Focus: ${String(state.focusHour).padStart(2,'0')}:00`;
+      } else {
+        document.getElementById('focusTimeLabel').textContent = zh
+          ? '未選取時段（點任意時間格選取）'
+          : 'No time selected (tap any cell)';
       }
       document.getElementById('tipText').innerHTML = zh
         ? '已核對今日 <b>(12/22 週二)</b> 康文署及各場地公布嘅公眾開放時間（已剔除元朗大球場、長洲運動場、粉嶺遊樂場）。點上方小時（06–22）移動藍色檢視線；<b>點任何一行運動場</b>可睇準確開放時段、官方連結及<b>附近最近 3 個可使用運動場</b>。未來日期色塊屬示範排期。'
@@ -1062,7 +1066,7 @@
     function renderHourAxis() {
       const axis = document.getElementById('hourAxis');
       axis.innerHTML = HOURS.map(h => {
-        const active = h === state.focusHour;
+        const active = state.focusHour !== null && h === state.focusHour;
         const r = getActiveRange();
         const inR = r && h >= r.start && h <= r.end;
         const cls = inR ? 'bg-sky-600 text-white' : (active ? 'bg-slate-900 text-white' : 'text-slate-500 hover:bg-slate-200');
@@ -1091,7 +1095,11 @@
       });
       let cOpen = 0, cClosed = 0;
       baseVenues.forEach(v => {
-        const ok = activeR ? isVenueOpenForRange(v, dateObj, activeR.start, activeR.end) : (getStatus(v, dateObj, state.focusHour).status === 'open');
+        const ok = activeR
+          ? isVenueOpenForRange(v, dateObj, activeR.start, activeR.end)
+          : (state.focusHour !== null
+              ? getStatus(v, dateObj, state.focusHour).status === 'open'
+              : HOURS.some(hh => getHalfStatus(v, dateObj, hh) === 'open' || getHalfStatus(v, dateObj, hh + 0.5) === 'open'));
         if (ok) cOpen++;
         else cClosed++;
       });
@@ -1130,7 +1138,20 @@
       }
 
       rowsEl.innerHTML = venues.map(v => {
-        const cur = getStatus(v, dateObj, state.focusHour);
+        let cur;
+        if (state.focusHour !== null) {
+          cur = getStatus(v, dateObj, state.focusHour);
+        } else {
+          let anyOpen = false, anyUnknown = false;
+          for (const hh of HOURS) {
+            for (const hf of [0, 0.5]) {
+              const hs = getHalfStatus(v, dateObj, hh + hf);
+              if (hs === 'open') anyOpen = true;
+              if (hs === 'unknown') anyUnknown = true;
+            }
+          }
+          cur = anyOpen ? { status: 'open' } : (anyUnknown ? { status: 'unknown' } : { status: 'closed' });
+        }
         const isOpen = cur.status === 'open';
         const isUnknown = cur.status === 'unknown';
         const chipCls = isOpen ? 'bg-orange-100 text-orange-800' : (isUnknown ? 'bg-slate-200 text-slate-600' : 'bg-slate-700 text-white');
@@ -1144,7 +1165,7 @@
           const c1 = s1 === 'open' ? 'cell-open' : (s1 === 'unknown' ? 'cell-unknown' : 'cell-closed');
           const c2 = s2 === 'open' ? 'cell-open' : (s2 === 'unknown' ? 'cell-unknown' : 'cell-closed');
           const inRangeSel = activeR && h >= activeR.start && h <= activeR.end;
-          const selCls = inRangeSel ? 'cell-range rounded-sm scale-[1.03]' : (activeR ? 'cell-dim rounded-[2px]' : (h === state.focusHour ? 'cell-selected rounded-sm' : 'rounded-[2px]'));
+          const selCls = inRangeSel ? 'cell-range rounded-sm scale-[1.03]' : (activeR ? 'cell-dim rounded-[2px]' : ((state.focusHour !== null && h === state.focusHour) ? 'cell-selected rounded-sm' : 'rounded-[2px]'));
           const hh = String(h).padStart(2,'0');
           const hhNext = String(h + 1).padStart(2,'0');
           const title = `${hh}:00–${hh}:30 ${s1==='open'?(zh?'可用':'Open'):(s1==='unknown'?(zh?'未公佈':'TBA'):(zh?'不可用':'Closed'))} | ${hh}:30–${hhNext}:00 ${s2==='open'?(zh?'可用':'Open'):(s2==='unknown'?(zh?'未公佈':'TBA'):(zh?'不可用':'Closed'))}`;
@@ -1153,7 +1174,7 @@
 
         let drawer = '';
         if (isExp) {
-          const alts = getNearestOpen(v, dateObj, state.focusHour, 3);
+          const alts = getNearestOpen(v, dateObj, state.focusHour !== null ? state.focusHour : new Date().getHours(), 3);
           const altRows = alts.map(a => {
             const dStr = a.d < 1 ? `${Math.round(a.d*1000)}m` : `${a.d.toFixed(1)} km`;
             const gmaps = `https://www.google.com/maps/dir/?api=1&destination=${a.v.lat},${a.v.lng}`;
@@ -1529,7 +1550,7 @@
         noticeEl.classList.add('hidden');
       }
 
-      const alts = getNearestOpen(v, dateObj, state.focusHour, 3);
+      const alts = getNearestOpen(v, dateObj, state.focusHour !== null ? state.focusHour : new Date().getHours(), 3);
       document.getElementById('vdAlts').innerHTML = alts.map(a => {
         const dStr = a.d < 1 ? `${Math.round(a.d*1000)}m` : `${a.d.toFixed(1)} km`;
         return `<button data-vd-jump="${a.v.id}" class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-left transition">
