@@ -40,7 +40,7 @@
 <body class="min-h-screen flex flex-col">
 
   <!-- Clean Dark Top Bar -->
-  <header class="sticky top-0 z-30 bg-slate-900 text-white shadow-md">
+  <header class="sticky top-0 z-50 bg-slate-900 text-white shadow-md">
     <div class="max-w-5xl mx-auto px-4 py-3">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
         <div class="flex items-center gap-2.5 min-w-0">
@@ -175,7 +175,7 @@
       <div class="overflow-x-auto no-scrollbar">
         <div class="min-w-[660px]">
           <div class="flex items-center bg-slate-50 border-b border-slate-200 pr-3">
-            <div class="sticky left-0 z-30 bg-slate-50 w-[150px] sm:w-[232px] shrink-0 text-[11px] font-extrabold text-slate-500 uppercase tracking-wide pl-3 pr-2 py-2 flex items-center justify-between gap-1 border-r border-slate-200 overflow-hidden shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)]">
+            <div class="sticky left-0 z-20 bg-slate-50 w-[150px] sm:w-[232px] shrink-0 text-[11px] font-extrabold text-slate-500 uppercase tracking-wide pl-3 pr-2 py-2 flex items-center justify-between gap-1 border-r border-slate-200 overflow-hidden shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)]">
               <span id="colVenueLabel" class="truncate whitespace-nowrap">運動場（地區）</span>
               <span id="colStatusLabel" class="hidden sm:inline shrink-0 text-slate-700">19:00</span>
             </div>
@@ -210,7 +210,7 @@
   </footer>
 
   <!-- Import / Export Modal -->
-  <div id="importModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="importModal" class="hidden fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden">
       <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
         <h3 class="text-sm font-extrabold text-slate-900">匯入 / 匯出開放時間數據</h3>
@@ -236,7 +236,7 @@
   <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg"></div>
 
   <!-- Month Calendar Picker Modal -->
-  <div id="calendarModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-[2px] flex items-center justify-center p-4">
+  <div id="calendarModal" class="hidden fixed inset-0 z-[60] bg-slate-950/60 backdrop-blur-[2px] flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-xs overflow-hidden">
       <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between gap-2">
         <button id="calPrevMonth" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-200 disabled:opacity-30 transition" aria-label="上一個月">
@@ -269,7 +269,7 @@
 
 
   <!-- Available Venues for Selected Time Range Modal -->
-  <div id="availableListModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-[2px] flex items-center justify-center p-4">
+  <div id="availableListModal" class="hidden fixed inset-0 z-[60] bg-slate-950/60 backdrop-blur-[2px] flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md max-h-[82vh] flex flex-col overflow-hidden">
       <div class="bg-slate-900 text-white px-4 py-3 flex items-start justify-between gap-2 shrink-0">
         <div>
@@ -1105,7 +1105,7 @@
 
         return `<div id="row-${v.id}" class="scroll-mt-32">
           <div class="flex items-center pr-3 hover:bg-slate-50 transition ${isExp ? 'bg-slate-50' : 'bg-white'}">
-            <button data-toggle-row="${v.id}" class="sticky left-0 z-20 w-[150px] sm:w-[232px] shrink-0 pl-3 pr-2 py-2 flex items-center justify-between gap-1 text-left border-r border-slate-200/80 shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)] ${isExp ? 'bg-slate-50' : 'bg-white'}">
+            <button data-toggle-row="${v.id}" class="sticky left-0 z-10 w-[150px] sm:w-[232px] shrink-0 pl-3 pr-2 py-2 flex items-center justify-between gap-1 text-left border-r border-slate-200/80 shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)] ${isExp ? 'bg-slate-50' : 'bg-white'}">
               <div class="min-w-0">
                 <div class="text-xs font-extrabold text-slate-900 truncate flex items-center gap-1">
                   ${isFav ? '<span class="text-amber-500 text-[11px]">★</span>' : ''}
