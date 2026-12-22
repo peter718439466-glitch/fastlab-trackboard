@@ -1562,7 +1562,15 @@ const VENUE_OFFICIAL_URLS = {"wan-chai": "https://www.lcsd.gov.hk/clpss/tc/webAp
         }
       }
       const _vid = state.detailVenueId;
-        const _lvObj = (typeof data !== 'undefined' && data && data.venues && data.venues[_vid]) || null;
+        if (!window._FASTLAB_LIVE && !window._FASTLAB_LOADING) {
+          window._FASTLAB_LOADING = true;
+          fetch('./schedules.json?t=' + Date.now()).then(r => r.json()).then(j => {
+            window._FASTLAB_LIVE = j;
+            window._FASTLAB_LOADING = false;
+            if (typeof state !== 'undefined' && state.detailVenueId) renderVenueDetail();
+          }).catch(() => { window._FASTLAB_LOADING = false; });
+        }
+        const _lvObj = (window._FASTLAB_LIVE && window._FASTLAB_LIVE.venues && window._FASTLAB_LIVE.venues[_vid]) || null;
         const _hasSub = !!(_lvObj && _lvObj.subDays && Object.keys(_lvObj.subDays).length > 0);
         const _tabsEl = document.getElementById('vdFieldTabs');
         if (_tabsEl) {
@@ -1576,7 +1584,8 @@ const VENUE_OFFICIAL_URLS = {"wan-chai": "https://www.lcsd.gov.hk/clpss/tc/webAp
           }
         }
         if (_hasSub && window._vdField === 'sub') {
-          const _subDay = _lvObj.subDays[dateObj.iso] || _lvObj.subDays[String(dateObj.iso)] || null;
+          const _dKey = (typeof dateObj !== 'undefined' && (dateObj.iso || dateObj.date)) || (typeof state !== 'undefined' && state.selectedDate) || '';
+          const _subDay = _lvObj.subDays[_dKey] || null;
           const _subSlots = _subDay && Array.isArray(_subDay.openSlots) ? new Set(_subDay.openSlots) : null;
           const _sArr = [];
           for (let h = 6; h <= 22; h++) { _sArr.push(h); _sArr.push(h + 0.5); }
