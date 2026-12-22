@@ -242,6 +242,7 @@ def main():
         if vid == "wan-chai":
             continue
         days_map = {}
+        excel_urls = {}
         seen = set()
         for year, month, url in items:
             if url in seen:
@@ -252,13 +253,14 @@ def main():
                 r.raise_for_status()
                 parsed = parse_excel_file(r.content, url, year, month)
                 days_map.update(parsed)
+                excel_urls[f"{year:04d}-{month:02d}"] = url
                 print(f"  OK {vid} ({year}-{month:02d}): {len(parsed)} days")
             except Exception as e:
                 err = f"{url}: {e}"
                 output["errors"].setdefault(vid, []).append(err)
                 print(f"  ERR {vid}: {err}")
         total_days += len(days_map)
-        output["venues"][vid] = {"nonPublic": False, "days": days_map}
+        output["venues"][vid] = {"nonPublic": False, "days": days_map, "excelUrls": excel_urls}
 
     print(f"Total parsed venue-days: {total_days}")
     with open("schedules.json", "w", encoding="utf-8") as f:

@@ -339,15 +339,18 @@
           <span id="vdBadge" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold shrink-0"></span>
         </div>
         <div id="vdNotice" class="hidden px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-[11px] text-slate-700 font-medium leading-relaxed"></div>
-        <div class="grid grid-cols-3 gap-2">
+        <div class="grid grid-cols-4 gap-1.5">
           <a id="vdTel" href="#" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold flex flex-col items-center justify-center gap-0.5 transition">
             <span>📞</span><span>致電查詢</span>
           </a>
           <a id="vdMap" href="#" target="_blank" rel="noopener noreferrer" class="py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-[11px] font-bold flex flex-col items-center justify-center gap-0.5 transition">
             <span>🧭</span><span>地圖導航</span>
           </a>
+          <a id="vdExcel" href="#" target="_blank" rel="noopener noreferrer" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold flex flex-col items-center justify-center gap-0.5 transition">
+            <span>📊</span><span id="vdExcelTxt">Excel</span>
+          </a>
           <a id="vdOfficial" href="#" target="_blank" rel="noopener noreferrer" class="py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold flex flex-col items-center justify-center gap-0.5 transition">
-            <span>↗</span><span>官方時間表</span>
+            <span>↗</span><span>官網</span>
           </a>
         </div>
       </section>
@@ -1501,6 +1504,19 @@
       }
       document.getElementById('vdMap').href = `https://www.google.com/maps/dir/?api=1&destination=${v.lat},${v.lng}`;
       document.getElementById('vdOfficial').href = v.url;
+      const exEl = document.getElementById('vdExcel');
+      const exTxt = document.getElementById('vdExcelTxt');
+      const liveV = LIVE_EXCEL_DATA && LIVE_EXCEL_DATA.venues && LIVE_EXCEL_DATA.venues[v.id];
+      const exUrl = liveV && liveV.excelUrls && liveV.excelUrls[dateObj.monthKey];
+      if (exUrl) {
+        exEl.href = exUrl;
+        exEl.className = 'py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold flex flex-col items-center justify-center gap-0.5 transition';
+        exTxt.textContent = zh ? `${dateObj.month}月表` : `${dateObj.month} XLS`;
+      } else {
+        exEl.href = '#';
+        exEl.className = 'py-2 rounded-xl bg-slate-200 text-slate-400 text-[11px] font-bold flex flex-col items-center justify-center gap-0.5 pointer-events-none';
+        exTxt.textContent = zh ? '未出表' : 'No XLS';
+      }
 
       // Render 34 vertical half-hour rows (06:00 - 23:00)
       let openCnt = 0, closedCnt = 0, unkCnt = 0, rowsHtml = '';
