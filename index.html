@@ -19,7 +19,8 @@
 
     /* Simplified 2-Color System */
     .cell-open   { background-color: #f97316; } /* 綠色：可使用 */
-    .cell-range  { box-shadow: inset 0 0 0 2px #0284c7, 0 0 0 1px #bae6fd; z-index: 1; position: relative; }
+    .cell-range  { outline: 2.5px solid #0284c7; outline-offset: 0px; box-shadow: 0 2px 6px rgba(2,132,199,0.35); z-index: 2; position: relative; }
+    .cell-dim    { opacity: 0.22; filter: saturate(0.25); }
     .cell-unknown { background-color: #cbd5e1; } /* 淺灰：未公佈 / 待確認 */
     .cell-closed { background-color: #334155; } /* 深灰色：不能使用 */
 
@@ -1143,7 +1144,7 @@
           const c1 = s1 === 'open' ? 'cell-open' : (s1 === 'unknown' ? 'cell-unknown' : 'cell-closed');
           const c2 = s2 === 'open' ? 'cell-open' : (s2 === 'unknown' ? 'cell-unknown' : 'cell-closed');
           const inRangeSel = activeR && h >= activeR.start && h <= activeR.end;
-          const selCls = inRangeSel ? 'cell-range rounded-sm' : (h === state.focusHour ? 'cell-selected rounded-sm' : 'rounded-[2px]');
+          const selCls = inRangeSel ? 'cell-range rounded-sm scale-[1.03]' : (activeR ? 'cell-dim rounded-[2px]' : (h === state.focusHour ? 'cell-selected rounded-sm' : 'rounded-[2px]'));
           const hh = String(h).padStart(2,'0');
           const hhNext = String(h + 1).padStart(2,'0');
           const title = `${hh}:00–${hh}:30 ${s1==='open'?(zh?'可用':'Open'):(s1==='unknown'?(zh?'未公佈':'TBA'):(zh?'不可用':'Closed'))} | ${hh}:30–${hhNext}:00 ${s2==='open'?(zh?'可用':'Open'):(s2==='unknown'?(zh?'未公佈':'TBA'):(zh?'不可用':'Closed'))}`;
