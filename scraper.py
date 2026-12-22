@@ -230,7 +230,17 @@ def discover_venue_links():
         except Exception as e:
             print(f"  WARN page {vid}: {e}")
 
-    return links_by_venue
+    # Fallback for Siu Lun SG (often missed in ftid=38 initial scan)
+    siu_lun_url = "https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38&did=14"
+    detail_pages.setdefault("siu-lun", siu_lun_url)
+    if not links_by_venue.get("siu-lun"):
+        try:
+            r_sl = requests.get(siu_lun_url, headers=HEADERS, timeout=20)
+            r_sl.raise_for_status()
+            scan_soup_for_excel(BeautifulSoup(r_sl.text, "html.parser"), vid_hint="siu-lun")
+        except Exception as e:
+            print(f"  WARN siu-lun fallback: {e}")
+    return links_by_venue, detail_pages
 
 
 def main():
@@ -243,7 +253,7 @@ def main():
     }
 
     print(f"[{output['updatedAt']}] Discovering LCSD Excel files...")
-    links_by_venue = discover_venue_links()
+    links_by_venue, detail_pages = discover_venue_links()
 
     total_days = 0
     for vid, items in links_by_venue.items():
