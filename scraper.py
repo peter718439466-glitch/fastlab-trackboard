@@ -268,7 +268,7 @@ def main():
                 output["errors"].setdefault(vid, []).append(err)
                 print(f"  ERR {vid}: {err}")
         total_days += len(days_map)
-        output["venues"][vid] = {"nonPublic": False, "days": days_map, "excelUrls": excel_urls}
+        output["venues"][vid] = {"nonPublic": False, "days": days_map, "excelUrls": excel_urls, "detailUrl": detail_pages.get(vid, "")}
 
     print(f"Total parsed venue-days: {total_days}")
     with open("schedules.json", "w", encoding="utf-8") as f:
