@@ -1427,6 +1427,7 @@
       state.detailVenueId = vid;
       renderVenueDetail();
       document.getElementById('venueDetailPage').classList.remove('hidden');
+      try { if (!window.__vdPushed) { history.pushState({ vd: true }, ''); window.__vdPushed = true; } } catch (e) {}
       document.body.style.overflow = 'hidden';
       const el = document.getElementById('venueDetailPage');
       if (el) el.scrollTop = 0;
@@ -1435,6 +1436,9 @@
     function closeVenueDetail() {
       state.detailVenueId = null;
       document.getElementById('venueDetailPage').classList.add('hidden');
+      if (window.__vdPushed) {
+        window.__vdPushed = false;
+      }
       document.body.style.overflow = '';
     }
 
@@ -1551,6 +1555,29 @@
 
     function bindEvents() {
       document.getElementById('vdBackBtn').addEventListener('click', closeVenueDetail);
+      // Swipe right inside venue detail page to return to overview
+      const vdPage = document.getElementById('venueDetailPage');
+      let vdTouchStartX = 0, vdTouchStartY = 0;
+      vdPage.addEventListener('touchstart', e => {
+        if (e.touches && e.touches.length === 1) {
+          vdTouchStartX = e.touches[0].clientX;
+          vdTouchStartY = e.touches[0].clientY;
+        }
+      }, { passive: true });
+      vdPage.addEventListener('touchend', e => {
+        if (!state.detailVenueId || !e.changedTouches || !e.changedTouches.length) return;
+        const dx = e.changedTouches[0].clientX - vdTouchStartX;
+        const dy = e.changedTouches[0].clientY - vdTouchStartY;
+        if (dx > 75 && Math.abs(dy) < 60) {
+          closeVenueDetail();
+        }
+      }, { passive: true });
+      window.addEventListener('popstate', () => {
+        if (state.detailVenueId) {
+          window.__vdPushed = false;
+          closeVenueDetail();
+        }
+      });
       document.getElementById('vdFavBtn').addEventListener('click', () => {
         if (!state.detailVenueId) return;
         if (state.favorites.has(state.detailVenueId)) state.favorites.delete(state.detailVenueId);
