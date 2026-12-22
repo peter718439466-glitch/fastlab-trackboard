@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-22 22:41 HKT",
+  "updatedAt": "2026-12-23 00:20 HKT",
   "source": "https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38",
   "venues": {
     "wan-chai": {
@@ -8,7 +8,10 @@
     },
     "causeway-bay": {
       "nonPublic": false,
-      "days": {}
+      "days": {},
+      "excelUrls": {
+        "2026-12": "https://www.lcsd.gov.hk/file_upload_clpss/leisure_facilities/lsb/jogging/907_202612.xlsx"
+      }
     },
     "siu-sai-wan": {
       "nonPublic": false,
@@ -2230,6 +2233,10 @@
             21.5
           ]
         }
+      },
+      "excelUrls": {
+        "2026-12": "https://www.lcsd.gov.hk/file_upload_clpss/leisure_facilities/lsb/jogging/488_202612.xlsx",
+        "2027-01": "https://www.lcsd.gov.hk/file_upload_clpss/leisure_facilities/lsb/jogging/488_202701.xlsx"
       }
     },
     "aberdeen": {
@@ -4704,6 +4711,10 @@
             22.0
           ]
         }
+      },
+      "excelUrls": {
+        "2026-12": "https://www.lcsd.gov.hk/file_upload_clpss/leisure_facilities/lsb/jogging/547_202612.xlsx",
+        "2027-01": "https://www.lcsd.gov.hk/file_upload_clpss/leisure_facilities/lsb/jogging/547_202701.xlsx"
       }
     },
     "kowloon-tsai": {
@@ -6032,6 +6043,10 @@
             22.0
           ]
         }
+      },
+      "excelUrls": {
+        "2026-12": "https://www.lcsd.gov.hk/file_upload_clpss/leisure_facilities/lsb/jogging/962_202612.xlsx",
+        "2027-01": "https://www.lcsd.gov.hk/file_upload_clpss/leisure_facilities/lsb/jogging/962_202701.xlsx"
       }
     },
     "perth-street": {
@@ -8834,6 +8849,10 @@
             22.0
           ]
         }
+      },
+      "excelUrls": {
+        "2026-12": "https://www.lcsd.gov.hk/file_upload_clpss/leisure_facilities/lsb/jogging/63_202612.xlsx",
+        "2027-01": "https://www.lcsd.gov.hk/file_upload_clpss/leisure_facilities/lsb/jogging/63_202701.xlsx"
       }
     },
     "hammer-hill": {
@@ -10191,11 +10210,15 @@
             22.5
           ]
         }
+      },
+      "excelUrls": {
+        "2026-12": "https://www.lcsd.gov.hk/file_upload_clpss/leisure_facilities/lsb/jogging/723_202612.xlsx"
       }
     },
     "kowloon-bay": {
       "nonPublic": false,
-      "days": {}
+      "days": {},
+      "excelUrls": {}
     },
     "sham-shui-po": {
       "nonPublic": false,
@@ -12497,6 +12520,10 @@
             22.0
           ]
         }
+      },
+      "excelUrls": {
+        "2026-12": "https://www.lcsd.gov.hk/file_upload_clpss/leisure_facilities/lsb/jogging/683_202612.xlsx",
+        "2027-01": "https://www.lcsd.gov.hk/file_upload_clpss/leisure_facilities/lsb/jogging/683_202701.xlsx"
       }
     },
     "sha-tin": {
@@ -15006,6 +15033,10 @@
             22.0
           ]
         }
+      },
+      "excelUrls": {
+        "2026-12": "https://www.lcsd.gov.hk/file_upload_clpss/leisure_facilities/lsb/jogging/428_202612.xlsx",
+        "2027-01": "https://www.lcsd.gov.hk/file_upload_clpss/leisure_facilities/lsb/jogging/428_202701.xlsx"
       }
     },
     "ma-on-shan": {
@@ -15259,6 +15290,10 @@
           "openHours": [],
           "openSlots": []
         }
+      },
+      "excelUrls": {
+        "2026-12": "https://www.lcsd.gov.hk/file_upload_clpss/leisure_facilities/lsb/jogging/413_202612.xlsx",
+        "2027-01": "https://www.lcsd.gov.hk/file_upload_clpss/leisure_facilities/lsb/jogging/413_202701.xlsx"
       }
     },
     "tai-po": {
@@ -17730,6 +17765,10 @@
             22.0
           ]
         }
+      },
+      "excelUrls": {
+        "2026-12": "https://www.lcsd.gov.hk/file_upload_clpss/leisure_facilities/lsb/jogging/97_202612.xlsx",
+        "2027-01": "https://www.lcsd.gov.hk/file_upload_clpss/leisure_facilities/lsb/jogging/97_202701.xlsx"
       }
     },
     "north-district": {
@@ -19029,6 +19068,9 @@
             22.0
           ]
         }
+      },
+      "excelUrls": {
+        "2026-12": "https://www.lcsd.gov.hk/file_upload_clpss/leisure_facilities/lsb/jogging/309_202612.xlsx"
       }
     },
     "kwai-chung": {
@@ -20497,6 +20539,9 @@
             22.0
           ]
         }
+      },
+      "excelUrls": {
+        "2026-12": "https://www.lcsd.gov.hk/file_upload_clpss/leisure_facilities/lsb/jogging/790_202612.xlsx"
       }
     },
     "tsing-yi": {
@@ -21871,6 +21916,9 @@
             22.0
           ]
         }
+      },
+      "excelUrls": {
+        "2026-12": "https://www.lcsd.gov.hk/file_upload_clpss/leisure_facilities/lsb/jogging/845_202612.xlsx"
       }
     },
     "wo-yi-hop": {
@@ -23583,6 +23631,9 @@
             22.0
           ]
         }
+      },
+      "excelUrls": {
+        "2026-12": "https://www.lcsd.gov.hk/file_upload_clpss/leisure_facilities/lsb/jogging/851_202612.xlsx"
       }
     },
     "shing-mun-valley": {
@@ -26551,6 +26602,10 @@
             22.0
           ]
         }
+      },
+      "excelUrls": {
+        "2026-12": "https://www.lcsd.gov.hk/file_upload_clpss/leisure_facilities/lsb/jogging/618_202612.xlsx",
+        "2027-01": "https://www.lcsd.gov.hk/file_upload_clpss/leisure_facilities/lsb/jogging/618_202701.xlsx"
       }
     },
     "tuen-mun-tsk": {
@@ -29345,11 +29400,16 @@
             22.0
           ]
         }
+      },
+      "excelUrls": {
+        "2026-12": "https://www.lcsd.gov.hk/file_upload_clpss/leisure_facilities/lsb/jogging/263_202612.xlsx",
+        "2027-01": "https://www.lcsd.gov.hk/file_upload_clpss/leisure_facilities/lsb/jogging/263_202701.xlsx"
       }
     },
     "siu-lun": {
       "nonPublic": false,
-      "days": {}
+      "days": {},
+      "excelUrls": {}
     },
     "tin-shui-wai": {
       "nonPublic": false,
@@ -30787,6 +30847,9 @@
             22.0
           ]
         }
+      },
+      "excelUrls": {
+        "2026-12": "https://www.lcsd.gov.hk/file_upload_clpss/leisure_facilities/lsb/jogging/197_202612.xlsx"
       }
     },
     "sai-kung-tsk": {
@@ -32221,6 +32284,9 @@
             22.0
           ]
         }
+      },
+      "excelUrls": {
+        "2026-12": "https://www.lcsd.gov.hk/file_upload_clpss/leisure_facilities/lsb/jogging/375_202612.xlsx"
       }
     },
     "tseung-kwan-o": {
@@ -32474,6 +32540,10 @@
           "openHours": [],
           "openSlots": []
         }
+      },
+      "excelUrls": {
+        "2026-12": "https://www.lcsd.gov.hk/file_upload_clpss/leisure_facilities/lsb/jogging/1060_202612.xlsx",
+        "2027-01": "https://www.lcsd.gov.hk/file_upload_clpss/leisure_facilities/lsb/jogging/1060_202701.xlsx"
       }
     }
   },
