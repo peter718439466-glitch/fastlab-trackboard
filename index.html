@@ -298,6 +298,75 @@
     </div>
   </div>
 
+
+  <!-- Full-Screen Single-Venue Vertical Half-Hour Detail View -->
+  <div id="venueDetailPage" class="hidden fixed inset-0 z-[55] bg-slate-50 overflow-y-auto flex flex-col">
+    <header class="sticky top-0 z-10 bg-slate-900 text-white px-4 pt-3 pb-3.5 shadow-md">
+      <div class="max-w-md mx-auto">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <button id="vdBackBtn" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-100 transition">
+            ← 返回總覽
+          </button>
+          <button id="vdFavBtn" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-300 transition">
+            <span>★</span><span id="vdFavTxt">收藏</span>
+          </button>
+        </div>
+        <div class="text-center">
+          <h2 id="vdName" class="text-lg font-extrabold tracking-tight text-white"></h2>
+          <p id="vdMeta" class="text-[11px] text-slate-300 mt-0.5"></p>
+        </div>
+        <div class="mt-2.5 flex items-center justify-center">
+          <div class="inline-flex items-center bg-slate-800 border border-slate-700 rounded-xl p-1 gap-1">
+            <button id="vdPrevDay" class="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-slate-700 text-slate-200 font-bold">‹</button>
+            <span id="vdDateTxt" class="px-3 text-xs font-bold text-white whitespace-nowrap"></span>
+            <button id="vdNextDay" class="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-slate-700 text-slate-200 font-bold">›</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="max-w-md w-full mx-auto p-3.5 space-y-3 pb-10">
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wide">當日開放統計</div>
+            <div id="vdSummary" class="text-xs font-extrabold text-slate-900 mt-0.5"></div>
+          </div>
+          <span id="vdBadge" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold shrink-0"></span>
+        </div>
+        <div id="vdNotice" class="hidden px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-[11px] text-slate-700 font-medium leading-relaxed"></div>
+        <div class="grid grid-cols-3 gap-2">
+          <a id="vdTel" href="#" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold flex flex-col items-center justify-center gap-0.5 transition">
+            <span>📞</span><span>致電查詢</span>
+          </a>
+          <a id="vdMap" href="#" target="_blank" rel="noopener noreferrer" class="py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-[11px] font-bold flex flex-col items-center justify-center gap-0.5 transition">
+            <span>🧭</span><span>地圖導航</span>
+          </a>
+          <a id="vdOfficial" href="#" target="_blank" rel="noopener noreferrer" class="py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold flex flex-col items-center justify-center gap-0.5 transition">
+            <span>↗</span><span>官方時間表</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-slate-800">當日半小時時間表</span>
+          <div class="flex items-center gap-2 text-[10px] font-bold text-slate-600">
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm cell-open"></span>可用</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm cell-closed"></span>不可用</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm cell-unknown"></span>未公佈</span>
+          </div>
+        </div>
+        <div id="vdSlots" class="divide-y divide-slate-100"></div>
+      </section>
+
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 space-y-2">
+        <div class="text-xs font-extrabold text-slate-800">📍 附近最近可使用替代運動場</div>
+        <div id="vdAlts" class="space-y-1.5"></div>
+      </section>
+    </div>
+  </div>
+
   <script>
     const HOURS = [6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22];
 
@@ -606,6 +675,7 @@
       rangePicking: false,
       availModalAll: false,
       filterOpenOnly: false,
+      detailVenueId: null,
       focusHour: 19,
       region: 'ALL',
       favOnly: false,
@@ -1158,9 +1228,7 @@
 
       rowsEl.querySelectorAll('[data-toggle-row]').forEach(btn => {
         btn.addEventListener('click', () => {
-          const id = btn.dataset.toggleRow;
-          state.expandedId = state.expandedId === id ? null : id;
-          renderRows();
+          openVenueDetail(btn.dataset.toggleRow);
         });
       });
       rowsEl.querySelectorAll('[data-cell-hour]').forEach(cell => {
@@ -1326,6 +1394,127 @@
       document.getElementById('calendarModal').classList.add('hidden');
     }
 
+    function fmtMin(m) {
+      return `${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
+    }
+
+    function openVenueDetail(vid) {
+      state.detailVenueId = vid;
+      renderVenueDetail();
+      document.getElementById('venueDetailPage').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      const el = document.getElementById('venueDetailPage');
+      if (el) el.scrollTop = 0;
+    }
+
+    function closeVenueDetail() {
+      state.detailVenueId = null;
+      document.getElementById('venueDetailPage').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function renderVenueDetail() {
+      const v = VENUES.find(x => x.id === state.detailVenueId);
+      if (!v) return;
+      const zh = state.lang === 'zh';
+      const dateObj = DATES[state.dateIdx];
+      const isFav = state.favorites.has(v.id);
+
+      document.getElementById('vdName').textContent = zh ? v.nameZh : v.nameEn;
+      document.getElementById('vdMeta').textContent = `${zh ? v.distZh : v.distEn} · ${zh ? v.specZh : v.specEn}`;
+      document.getElementById('vdDateTxt').textContent = zh ? dateObj.fullZh.replace(' · 今日','') : dateObj.fullEn;
+      document.getElementById('vdFavTxt').textContent = isFav ? (zh ? '已收藏' : 'Saved') : (zh ? '收藏' : 'Save');
+
+      const telEl = document.getElementById('vdTel');
+      if (v.phone) {
+        telEl.href = 'tel:' + v.phone.replace(/\s+/g, '');
+        telEl.classList.remove('opacity-40', 'pointer-events-none');
+      } else {
+        telEl.href = '#';
+        telEl.classList.add('opacity-40', 'pointer-events-none');
+      }
+      document.getElementById('vdMap').href = `https://www.google.com/maps/dir/?api=1&destination=${v.lat},${v.lng}`;
+      document.getElementById('vdOfficial').href = v.url;
+
+      // Render 34 vertical half-hour rows (06:00 - 23:00)
+      let openCnt = 0, closedCnt = 0, unkCnt = 0, rowsHtml = '';
+      for (let h = 6; h < 23; h++) {
+        for (const half of [0, 0.5]) {
+          const slot = h + half;
+          const st = getHalfStatus(v, dateObj, slot);
+          if (st === 'open') openCnt++;
+          else if (st === 'unknown') unkCnt++;
+          else closedCnt++;
+
+          const barCls = st === 'open' ? 'cell-open' : (st === 'unknown' ? 'cell-unknown' : 'cell-closed');
+          const pillCls = st === 'open'
+            ? 'bg-orange-100 text-orange-800'
+            : (st === 'unknown' ? 'bg-slate-200 text-slate-600' : 'bg-slate-700 text-white');
+          const pillTxt = st === 'open' ? (zh ? '可使用' : 'Open') : (st === 'unknown' ? (zh ? '未公佈' : 'TBA') : (zh ? '不能使用' : 'Closed'));
+          const m = Math.round(slot * 60);
+          rowsHtml += `<div class="flex items-center justify-between gap-3 px-3.5 py-2">
+            <span class="w-[92px] shrink-0 text-xs font-extrabold text-slate-700 tabular-nums">${fmtMin(m)}–${fmtMin(m+30)}</span>
+            <div class="flex-1 h-4 rounded-md ${barCls}"></div>
+            <span class="w-[60px] text-center py-0.5 rounded-md text-[10px] font-bold shrink-0 ${pillCls}">${pillTxt}</span>
+          </div>`;
+        }
+      }
+      document.getElementById('vdSlots').innerHTML = rowsHtml;
+
+      const badge = document.getElementById('vdBadge');
+      const sumEl = document.getElementById('vdSummary');
+      if (v.nonPublic) {
+        badge.textContent = zh ? '不開放' : 'No Public';
+        badge.className = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold shrink-0 bg-slate-700 text-white';
+        sumEl.textContent = zh ? '全日不設公眾緩步跑開放時間' : 'Not open to the public';
+      } else if (unkCnt === 34) {
+        badge.textContent = zh ? '未公佈' : 'TBA';
+        badge.className = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold shrink-0 bg-slate-200 text-slate-700';
+        sumEl.textContent = zh ? '官方 Excel 尚未公佈，所有時段待確認' : 'Official Excel not published yet';
+      } else if (openCnt === 0) {
+        badge.textContent = zh ? '全日不可用' : 'Closed';
+        badge.className = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold shrink-0 bg-slate-700 text-white';
+        sumEl.textContent = zh ? '當日全日沒有公眾開放時段' : 'Closed all day';
+      } else if (closedCnt === 0) {
+        badge.textContent = zh ? '全日可用' : 'All Open';
+        badge.className = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold shrink-0 bg-orange-100 text-orange-800';
+        sumEl.textContent = zh ? `共 ${openCnt} 個半小時時段可使用` : `${openCnt} half-hour slots open`;
+      } else {
+        badge.textContent = zh ? '部分可用' : 'Partial';
+        badge.className = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold shrink-0 bg-orange-100 text-orange-800';
+        sumEl.textContent = zh ? `可使用 ${openCnt} 格 · 不可用 ${closedCnt} 格` : `${openCnt} open · ${closedCnt} closed`;
+      }
+
+      const noticeEl = document.getElementById('vdNotice');
+      const notes = [];
+      if (v.nonPublic) notes.push(zh ? '⚠️ 場地設施只供團體、學校及體育總會租用。不設緩步跑時間。' : 'Groups/schools only.');
+      if (v.closure && inRange(dateObj.iso, v.closure.from, v.closure.to)) notes.push('⚠️ ' + (zh ? v.closure.zh : v.closure.en));
+      if (v.notice) notes.push('ℹ️ ' + (zh ? v.notice.zh : v.notice.en));
+      if (unkCnt === 34) notes.push(zh ? 'ℹ️ 康文署尚未上載該月 Excel 時間表，上載後每日朝早 06:00 會自動更新。' : 'Pending official LCSD Excel release.');
+      if (notes.length) {
+        noticeEl.innerHTML = notes.join('<br/>');
+        noticeEl.classList.remove('hidden');
+      } else {
+        noticeEl.classList.add('hidden');
+      }
+
+      const alts = getNearestOpen(v, dateObj, state.focusHour, 3);
+      document.getElementById('vdAlts').innerHTML = alts.map(a => {
+        const dStr = a.d < 1 ? `${Math.round(a.d*1000)}m` : `${a.d.toFixed(1)} km`;
+        return `<button data-vd-jump="${a.v.id}" class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-left transition">
+          <div>
+            <div class="text-xs font-extrabold text-slate-900">${zh ? a.v.nameZh : a.v.nameEn} <span class="text-[10px] font-semibold text-slate-500 ml-1">${dStr}</span></div>
+            <div class="text-[10px] text-slate-500">${zh ? a.v.specZh : a.v.specEn}</div>
+          </div>
+          <span class="px-2 py-0.5 rounded bg-orange-100 text-orange-800 text-[10px] font-bold shrink-0">${zh ? '睇詳情 →' : 'View →'}</span>
+        </button>`;
+      }).join('') || `<div class="text-xs text-slate-500">${zh ? '此時段附近無其他開放場地' : 'No nearby open tracks'}</div>`;
+
+      document.getElementById('vdAlts').querySelectorAll('[data-vd-jump]').forEach(btn => {
+        btn.addEventListener('click', () => openVenueDetail(btn.dataset.vdJump));
+      });
+    }
+
     function renderAll() {
       renderStatic();
       renderMonthDayStrip();
@@ -1336,6 +1525,24 @@
     }
 
     function bindEvents() {
+      document.getElementById('vdBackBtn').addEventListener('click', closeVenueDetail);
+      document.getElementById('vdFavBtn').addEventListener('click', () => {
+        if (!state.detailVenueId) return;
+        if (state.favorites.has(state.detailVenueId)) state.favorites.delete(state.detailVenueId);
+        else state.favorites.add(state.detailVenueId);
+        savePersisted();
+        renderVenueDetail();
+        renderRows();
+      });
+      document.getElementById('vdPrevDay').addEventListener('click', () => {
+        if (state.dateIdx > 0) { state.dateIdx--; renderAll(); renderVenueDetail(); }
+      });
+      document.getElementById('vdNextDay').addEventListener('click', () => {
+        if (state.dateIdx < DATES.length - 1) { state.dateIdx++; renderAll(); renderVenueDetail(); }
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && state.detailVenueId) closeVenueDetail();
+      });
       document.getElementById('btnLang').addEventListener('click', () => {
         state.lang = state.lang === 'zh' ? 'en' : 'zh';
         renderAll();
