@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FastLab 全港運動場開放時間板 (22場)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    html, body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang HK', 'Noto Sans TC', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Simplified 2-Color System */
+    .cell-open   { background-color: #10b981; } /* 綠色：可使用 */
+    .cell-range  { box-shadow: inset 0 0 0 2px #0284c7, 0 0 0 1px #bae6fd; z-index: 2; position: relative; }
+    .cell-closed { background-color: #334155; } /* 深灰色：不能使用 */
+
+    .cell-selected {
+      outline: 2.5px solid #0ea5e9;
+      outline-offset: 1px;
+      z-index: 2;
+      position: relative;
+      transform: scaleY(1.18);
+    }
+
+    @keyframes expandDown {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .expand-anim { animation: expandDown 0.16s ease-out; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Clean Dark Top Bar -->
+  <header class="sticky top-0 z-30 bg-slate-900 text-white shadow-md">
+    <div class="max-w-5xl mx-auto px-4 py-3">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-white p-0.5 flex items-center justify-center shrink-0 shadow-sm overflow-hidden border border-slate-200/80">
+            <img src="data:image/png;base64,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" alt="FastLab Track &amp; Field Logo" class="w-full h-full object-contain" />
+          </div>
+          <div class="min-w-0">
+            <h1 id="appTitle" class="text-sm sm:text-base font-extrabold tracking-tight truncate leading-tight">
+              FastLab 全港運動場開放時間板
+            </h1>
+            <p id="appSubtitle" class="text-[11px] text-slate-400 truncate">
+              22 個運動場 · 綠格可使用 / 深灰格不能使用
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <div class="inline-flex items-center bg-slate-800 border border-slate-700 rounded-lg p-0.5">
+            <button id="btnPrevDay" class="w-6 h-6 flex items-center justify-center rounded hover:bg-slate-700 text-slate-300" aria-label="上一日">
+              <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+            </button>
+            <button id="btnDateToday" class="px-2 py-0.5 rounded hover:bg-slate-700 text-[11px] font-bold text-white whitespace-nowrap inline-flex items-center gap-1 transition" title="點擊開啟月曆選擇日期">
+              <i data-lucide="calendar" class="w-3 h-3 text-emerald-400"></i>
+              <span id="btnDateTodayText">今日 12/22 週二</span>
+            </button>
+            <button id="btnNextDay" class="w-6 h-6 flex items-center justify-center rounded hover:bg-slate-700 text-slate-300" aria-label="下一日">
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <button id="btnOpenImport" class="p-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:text-white hover:bg-slate-700 transition" title="匯入/匯出時間表">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+          </button>
+          <button id="btnLang" class="px-2 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-200 hover:bg-slate-700 transition">
+            Eng
+          </button>
+        </div>
+      </div>
+
+      <!-- Region & Quick Filter Row -->
+      <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1.5 py-0.5">
+          <button data-region="ALL" class="reg-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500 text-slate-950 transition whitespace-nowrap">
+            全港 (22)
+          </button>
+          <button data-region="HK" class="reg-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300 hover:text-white transition whitespace-nowrap">
+            港島 (4)
+          </button>
+          <button data-region="KLN" class="reg-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300 hover:text-white transition whitespace-nowrap">
+            九龍 (5)
+          </button>
+          <button data-region="NT" class="reg-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300 hover:text-white transition whitespace-nowrap">
+            新界 (13)
+          </button>
+          <button id="btnFavOnly" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300 hover:text-amber-300 transition whitespace-nowrap inline-flex items-center gap-1">
+            <span>★</span><span id="favBtnText">最愛</span>
+          </button>
+          <button id="btn400mOnly" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300 hover:text-white transition whitespace-nowrap">
+            標準 400m
+          </button>
+        </div>
+
+        <div class="relative w-full sm:w-48">
+          <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="searchInput" type="text" placeholder="搜尋場地或地區..." class="w-full pl-8 pr-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400 transition" />
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Timeline Board -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-4 py-3 pb-14 space-y-3">
+
+    <!-- Month Selector & Full-Month Day Picker -->
+    <div class="bg-white rounded-xl border border-slate-200 px-3 py-2 shadow-sm space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span id="monthBannerBadge" class="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-800">
+            今個月：12月
+          </span>
+          <select id="monthSelect" aria-label="選擇月份" class="px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800 focus:outline-none focus:border-emerald-500">
+            <option value="2026-12">2026年12月（今個月）</option>
+            <option value="2027-01">2027年1月</option>
+          </select>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="selectedDateSummary" class="text-[11px] font-semibold text-slate-500">2026年12月22日（週二）</span>
+          <button id="btnJumpToday" class="hidden px-2 py-0.5 rounded-md bg-slate-900 text-white text-[10px] font-bold hover:bg-slate-700 transition">
+            返今日 12/22
+          </button>
+        </div>
+      </div>
+      <div id="monthDayStrip" class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5"></div>
+    </div>
+
+    <!-- Clean 2-Color Legend & Live Count Strip -->
+    <div class="bg-white rounded-xl border border-slate-200 px-3.5 py-2.5 shadow-sm flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-4 text-xs font-bold text-slate-800">
+        <span class="inline-flex items-center gap-1.5">
+          <span class="w-3.5 h-3.5 rounded-sm cell-open"></span>
+          <span id="legOpen">可使用</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="w-3.5 h-3.5 rounded-sm cell-closed"></span>
+          <span id="legClosed">不能使用（關閉 / 不開放）</span>
+        </span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 text-[11px]">
+        <span id="focusTimeLabel" class="font-bold text-slate-900">檢視時間：19:00</span>
+        <span id="focusStats" class="flex items-center gap-1 font-bold"></span>
+        <button id="btnShowAvailRange" class="hidden px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-sm transition inline-flex items-center gap-1">
+          <i data-lucide="list-checks" class="w-3.5 h-3.5"></i>
+          <span id="btnShowAvailRangeText">列出可用場地</span>
+        </button>
+        <button id="btnClearRange" class="hidden px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[10px] font-bold transition">
+          清除時段
+        </button>
+      </div>
+    </div>
+
+    <!-- Tip / Grounding Banner -->
+    <div class="flex items-start gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200 text-[11px] text-slate-600 shadow-sm">
+      <i data-lucide="info" class="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5"></i>
+      <span id="tipText">
+        已核對今日 <b>(12/22 週二)</b> 康文署及各場地公布嘅公眾開放時間（已剔除元朗大球場、長洲運動場、粉嶺遊樂場）。點上方小時（06–22）移動藍色檢視線；<b>點任何一行運動場</b>可睇準確開放時段、官方連結及<b>附近最近 3 個可使用運動場</b>。未來日期色塊屬示範排期。
+      </span>
+    </div>
+
+    <!-- Matrix Table Card -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="overflow-x-auto no-scrollbar">
+        <div class="min-w-[660px]">
+          <div class="flex items-center bg-slate-50 border-b border-slate-200 px-3 py-2">
+            <div class="w-[185px] sm:w-[220px] shrink-0 text-[11px] font-extrabold text-slate-500 uppercase tracking-wide pr-2 flex items-center justify-between">
+              <span id="colVenueLabel">運動場（地區）</span>
+              <span id="colStatusLabel">19:00</span>
+            </div>
+            <div class="flex-1 grid gap-[2px]" id="hourAxis" style="grid-template-columns: repeat(17, minmax(0, 1fr));"></div>
+          </div>
+
+          <div id="timelineRows" class="divide-y divide-slate-100"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notices Strip (Remaining relevant venues only) -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
+      <h2 id="closureHeader" class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5 mb-2">
+        <i data-lucide="alert-circle" class="w-3.5 h-3.5 text-slate-600"></i>
+        特別安排及工程備註（2026 年 12 月）
+      </h2>
+      <div id="closureCompactList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]"></div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white mt-auto">
+    <div class="max-w-5xl mx-auto px-4 py-3 text-[11px] text-slate-500 flex flex-wrap items-center justify-between gap-2">
+      <span>FastLab TrackBoard · 全港 22 個運動場開放時間板</span>
+      <span>今日時段已按康文署／startline.hk 核對；出發前可點擊「官方時間表 ↗」確認</span>
+    </div>
+  </footer>
+
+  <!-- Import / Export Modal -->
+  <div id="importModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-slate-900">匯入 / 匯出開放時間數據</h3>
+        <button id="btnCloseImport" class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <p class="text-slate-600 leading-relaxed">
+          可貼上整理好的 CSV 或 JSON（格式：<code>venueId,YYYY-MM-DD,hour,status</code>，status 為 <code>open</code> 或 <code>closed</code>）。
+        </p>
+        <textarea id="importTextarea" rows="5" placeholder="sha-tin,2026-12-22,19,open&#10;tai-po,2026-12-22,14,closed" class="w-full p-2.5 rounded-xl border border-slate-200 font-mono text-[11px] focus:outline-none focus:ring-2 focus:ring-emerald-500/30"></textarea>
+        <div class="flex flex-wrap gap-2">
+          <button id="btnApplyImport" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 transition">套用匯入</button>
+          <button id="btnExportJson" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-800 font-bold hover:bg-slate-200 transition">複製手動修改 JSON</button>
+          <button id="btnClearAllOv" class="px-3.5 py-2 rounded-xl bg-slate-800 text-white font-bold hover:bg-slate-900 transition ml-auto">清除全部修改</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg"></div>
+
+  <!-- Month Calendar Picker Modal -->
+  <div id="calendarModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-xs overflow-hidden">
+      <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between gap-2">
+        <button id="calPrevMonth" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-200 disabled:opacity-30 transition" aria-label="上一個月">
+          <i data-lucide="chevron-left" class="w-4 h-4"></i>
+        </button>
+        <div class="text-center">
+          <div id="calMonthTitle" class="text-sm font-extrabold leading-tight">2026年12月</div>
+          <div id="calMonthSub" class="text-[10px] font-semibold text-emerald-400 mt-0.5">今個月</div>
+        </div>
+        <button id="calNextMonth" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-200 disabled:opacity-30 transition" aria-label="下一個月">
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-3.5">
+        <div id="calWeekdays" class="grid grid-cols-7 gap-1 mb-1.5 text-center text-[10px] font-bold text-slate-400"></div>
+        <div id="calDaysGrid" class="grid grid-cols-7 gap-1"></div>
+      </div>
+
+      <div class="px-3.5 pb-3.5 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+        <button id="calBtnToday" class="px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold hover:bg-emerald-100 transition">
+          返今日 12/22
+        </button>
+        <button id="calBtnClose" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold hover:bg-slate-200 transition">
+          關閉
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Available Venues for Selected Time Range Modal -->
+  <div id="availableListModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md max-h-[82vh] flex flex-col overflow-hidden">
+      <div class="bg-slate-900 text-white px-4 py-3 flex items-start justify-between gap-2 shrink-0">
+        <div>
+          <div id="availModalTitle" class="text-sm font-extrabold">該時段可使用運動場</div>
+          <div id="availModalSub" class="text-[11px] font-semibold text-emerald-400 mt-0.5"></div>
+        </div>
+        <button id="btnCloseAvailModal" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-200 shrink-0" aria-label="關閉">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="px-4 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
+        <span id="availModalCount" class="text-[11px] font-bold text-slate-700"></span>
+        <button id="btnToggleAvailScope" class="px-2.5 py-1 rounded-md border border-slate-200 bg-white hover:bg-slate-100 text-[10px] font-bold text-slate-700 transition">
+          顯示全港 (22)
+        </button>
+      </div>
+      <div id="availModalList" class="p-3 overflow-y-auto space-y-2 flex-1"></div>
+      <div class="px-4 py-2.5 border-t border-slate-100 flex justify-end shrink-0">
+        <button id="btnCloseAvailModalFoot" class="px-3.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const HOURS = [6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22];
+
+    // 22 LCSD Sports Grounds (removed: 元朗大球場, 長洲運動場, 粉嶺遊樂場)
+    const VENUES = [
+      // Hong Kong Island (4)
+      {
+        id: 'wan-chai', lat: 22.28073, lng: 114.17766, region: 'HK',
+        nameZh: '灣仔運動場', nameEn: 'Wan Chai SG', distZh: '灣仔', distEn: 'Wan Chai',
+        specZh: '標準 400m 8線', specEn: 'Std 400m 8L', is400m: true, nonPublic: true,
+        openHour: 8, closeHour: 22,
+        todayHoursZh: '不設公眾開放（只供團體/學校/總會租用）',
+        hoursZh: '不設公眾開放',
+        phone: '2827 6987',
+        url: 'https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?fid=933',
+        closure: null,
+        notice: { zh: '康文署規定：只供團體、學校及體育總會租用，不設緩步跑時間。', en: 'Groups/schools/NSAs only. No public jogging hours.' }
+      },
+      {
+        id: 'causeway-bay', lat: 22.28110, lng: 114.18990, region: 'HK',
+        nameZh: '銅鑼灣運動場', nameEn: 'Causeway Bay SG', distZh: '灣仔', distEn: 'Wan Chai',
+        specZh: '標準 400m', specEn: 'Std 400m', is400m: true,
+        openHour: 7, closeHour: 23,
+        todayHoursZh: '06:30–15:00、17:00–18:00',
+        hoursZh: '常規 07:00–23:00',
+        phone: '2890 5127',
+        url: 'https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38&did=15',
+        closure: null,
+        notice: { zh: '定期草地保養日：逢週四（跑道照常）', en: 'Turf maint: Thu (track open)' }
+      },
+      {
+        id: 'siu-sai-wan', lat: 22.26747, lng: 114.24906, region: 'HK',
+        nameZh: '小西灣運動場', nameEn: 'Siu Sai Wan SG', distZh: '東區', distEn: 'Eastern',
+        specZh: '標準 400m 8線', specEn: 'Std 400m 8L', is400m: true,
+        openHour: 6, closeHour: 22,
+        todayHoursZh: '06:30–22:00',
+        hoursZh: '常規 06:30–22:00',
+        phone: '2505 1320',
+        url: 'https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38',
+        closure: null,
+        notice: { zh: '定期保養日：逢週一 08:00–17:00', en: 'Regular maint: Mon 08:00–17:00' }
+      },
+      {
+        id: 'aberdeen', lat: 22.24950, lng: 114.17198, region: 'HK',
+        nameZh: '香港仔運動場', nameEn: 'Aberdeen SG', distZh: '南區', distEn: 'Southern',
+        specZh: '標準 400m 8線', specEn: 'Std 400m 8L', is400m: true,
+        openHour: 7, closeHour: 22,
+        todayHoursZh: '06:45–22:30',
+        hoursZh: '常規 06:45–22:30',
+        phone: '2552 6043',
+        url: 'https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38',
+        closure: null,
+        notice: { zh: '逢週三全日、週五 14:00 起草地保養（跑道照常）', en: 'Turf maint: Wed all day, Fri from 14:00' }
+      },
+
+      // Kowloon (5)
+      {
+        id: 'kowloon-tsai', lat: 22.33037, lng: 114.18381, region: 'KLN',
+        nameZh: '九龍仔運動場', nameEn: 'Kowloon Tsai SG', distZh: '九龍城', distEn: 'Kln City',
+        specZh: '標準 400m 8線', specEn: 'Std 400m 8L', is400m: true,
+        openHour: 6, closeHour: 18,
+        todayHoursZh: '06:30–18:00（11–4月）',
+        hoursZh: '常規 06:30–18:00 (冬)',
+        phone: '2337 2603',
+        url: 'https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38',
+        closure: null, notice: null
+      },
+      {
+        id: 'perth-street', lat: 22.32035, lng: 114.18055, region: 'KLN',
+        nameZh: '巴富街運動場', nameEn: 'Perth Street SG', distZh: '何文田', distEn: 'Ho Man Tin',
+        specZh: '286m 6線', specEn: '286m 6L', is400m: false,
+        openHour: 6, closeHour: 22,
+        todayHoursZh: '06:00–10:00、12:00–16:00、18:00–22:30',
+        hoursZh: '常規 06:00–22:30',
+        phone: '2713 5181',
+        url: 'https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38',
+        closure: null, notice: null
+      },
+      {
+        id: 'hammer-hill', lat: 22.33850, lng: 114.20750, region: 'KLN',
+        nameZh: '斧山道運動場', nameEn: 'Hammer Hill SG', distZh: '黃大仙', distEn: 'Wong Tai Sin',
+        specZh: '標準 400m 8線', specEn: 'Std 400m 8L', is400m: true,
+        openHour: 6, closeHour: 23,
+        todayHoursZh: '06:30–23:00',
+        hoursZh: '常規 06:30–23:00',
+        phone: '2350 2876',
+        url: 'https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38',
+        closure: null, notice: null
+      },
+      {
+        id: 'kowloon-bay', lat: 22.32679, lng: 114.20860, region: 'KLN',
+        nameZh: '九龍灣運動場', nameEn: 'Kowloon Bay SG', distZh: '觀塘', distEn: 'Kwun Tong',
+        specZh: '標準 400m 8線', specEn: 'Std 400m 8L', is400m: true,
+        openHour: 6, closeHour: 22,
+        todayHoursZh: '全日暫停開放（至 2026-12-31）',
+        hoursZh: '暫停至 2026-12-31',
+        phone: '2750 8512',
+        url: 'https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38',
+        closure: { from: '2026-01-01', to: '2026-12-31', zh: '重鋪跑道工程，暫停開放至 2026-12-31', en: 'Closed for track resurfacing until Dec 31, 2026' },
+        notice: null
+      },
+      {
+        id: 'sham-shui-po', lat: 22.33740, lng: 114.15100, region: 'KLN',
+        nameZh: '深水埗運動場', nameEn: 'Sham Shui Po SG', distZh: '深水埗', distEn: 'SSP',
+        specZh: '標準 400m 8線', specEn: 'Std 400m 8L', is400m: true,
+        openHour: 6, closeHour: 22,
+        todayHoursZh: '06:30–22:30',
+        hoursZh: '週二至日 06:30–22:30 · 週一 06:30–09 / 17–22:30',
+        phone: '2742 9451',
+        url: 'https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38&did=9',
+        mondaySplit: true,
+        closure: null, notice: null
+      },
+
+      // New Territories (13)
+      {
+        id: 'sha-tin', lat: 22.38778, lng: 114.19682, region: 'NT',
+        nameZh: '沙田運動場', nameEn: 'Sha Tin SG', distZh: '沙田', distEn: 'Sha Tin',
+        specZh: '標準 400m 8線', specEn: 'Std 400m 8L', is400m: true,
+        openHour: 7, closeHour: 22,
+        todayHoursZh: '07:00–22:30',
+        hoursZh: '常規 07:00–22:30',
+        phone: '2698 1326',
+        url: 'https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?fid=428',
+        closure: null,
+        notice: { zh: '定期保養日：逢週三', en: 'Regular maint: Wed' }
+      },
+      {
+        id: 'ma-on-shan', lat: 22.42082, lng: 114.22862, region: 'NT',
+        nameZh: '馬鞍山運動場', nameEn: 'Ma On Shan SG', distZh: '沙田', distEn: 'Sha Tin',
+        specZh: '標準 400m 8線', specEn: 'Std 400m 8L', is400m: true,
+        openHour: 6, closeHour: 22,
+        todayHoursZh: '06:30–22:30',
+        hoursZh: '常規 06:30–22:30',
+        phone: '2633 0647',
+        url: 'https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38&did=10',
+        closure: null,
+        notice: { zh: '定期保養日：逢週二', en: 'Regular maint: Tue' }
+      },
+      {
+        id: 'tai-po', lat: 22.45515, lng: 114.16190, region: 'NT',
+        nameZh: '大埔運動場', nameEn: 'Tai Po SG', distZh: '大埔', distEn: 'Tai Po',
+        specZh: '標準 400m 8線', specEn: 'Std 400m 8L', is400m: true,
+        openHour: 6, closeHour: 23,
+        todayHoursZh: '07:00–08:00、18:00–22:30',
+        hoursZh: '常規 06:00–23:00',
+        phone: '2666 0044',
+        url: 'https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38&did=12',
+        closure: null, notice: null
+      },
+      {
+        id: 'north-district', lat: 22.50638, lng: 114.13066, region: 'NT',
+        nameZh: '北區運動場', nameEn: 'North District SG', distZh: '上水', distEn: 'Sheung Shui',
+        specZh: '標準 400m 8線', specEn: 'Std 400m 8L', is400m: true,
+        openHour: 6, closeHour: 23,
+        todayHoursZh: '06:30–08:00、18:00–22:30',
+        hoursZh: '常規 06:30–23:00',
+        phone: '2679 4913',
+        url: 'https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38&did=7',
+        closure: null, notice: null
+      },
+      {
+        id: 'kwai-chung', lat: 22.35806, lng: 114.12528, region: 'NT',
+        nameZh: '葵涌運動場', nameEn: 'Kwai Chung SG', distZh: '葵青', distEn: 'Kwai Tsing',
+        specZh: '標準 400m 8線', specEn: 'Std 400m 8L', is400m: true,
+        openHour: 6, closeHour: 22,
+        todayHoursZh: '06:15–22:30',
+        hoursZh: '常規 06:15–22:30',
+        phone: '2429 8039',
+        url: 'https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38',
+        closure: null, notice: null
+      },
+      {
+        id: 'tsing-yi', lat: 22.35638, lng: 114.10748, region: 'NT',
+        nameZh: '青衣運動場', nameEn: 'Tsing Yi SG', distZh: '葵青', distEn: 'Kwai Tsing',
+        specZh: '標準 400m 8線', specEn: 'Std 400m 8L', is400m: true,
+        openHour: 6, closeHour: 22,
+        todayHoursZh: '06:15–08:00、18:00–22:30',
+        hoursZh: '常規 06:15–22:30',
+        phone: '2495 7879',
+        url: 'https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38',
+        closure: null,
+        notice: { from: '2026-12-28', to: '2026-12-30', zh: '12/28–30 洗手間、更衣室及飲水機暫停使用', en: 'Dec 28–30: Toilets/changing rooms suspended' }
+      },
+      {
+        id: 'wo-yi-hop', lat: 22.37386, lng: 114.13697, region: 'NT',
+        nameZh: '和宜合道運動場', nameEn: 'Wo Yi Hop Rd SG', distZh: '葵青', distEn: 'Kwai Tsing',
+        specZh: '300m 6線', specEn: '300m 6L', is400m: false,
+        openHour: 6, closeHour: 22,
+        todayHoursZh: '06:15–22:30',
+        hoursZh: '常規 06:15–22:30',
+        phone: '2429 8196',
+        url: 'https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38',
+        closure: null,
+        notice: { zh: '定期保養日：逢週四', en: 'Regular maint: Thu' }
+      },
+      {
+        id: 'shing-mun-valley', lat: 22.37641, lng: 114.12815, region: 'NT',
+        nameZh: '城門谷運動場', nameEn: 'Shing Mun Valley SG', distZh: '荃灣', distEn: 'Tsuen Wan',
+        specZh: '標準 400m 8線', specEn: 'Std 400m 8L', is400m: true,
+        openHour: 6, closeHour: 22,
+        todayHoursZh: '06:30–22:30',
+        hoursZh: '常規 06:30–22:30',
+        phone: '2411 2145',
+        url: 'https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38',
+        closure: null, notice: null
+      },
+      {
+        id: 'tuen-mun-tsk', lat: 22.40389, lng: 113.97417, region: 'NT',
+        nameZh: '屯門鄧肇堅運動場', nameEn: 'Tuen Mun TSK SG', distZh: '屯門', distEn: 'Tuen Mun',
+        specZh: '標準 400m 8線', specEn: 'Std 400m 8L', is400m: true,
+        openHour: 6, closeHour: 22,
+        todayHoursZh: '06:15–08:00、18:00–22:30',
+        hoursZh: '週二至日 06:15–22:30 · 週一 06:15–12 / 16–22:30',
+        phone: '2463 9633',
+        url: 'https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38',
+        closure: null, notice: null
+      },
+      {
+        id: 'siu-lun', lat: 22.38497, lng: 113.97799, region: 'NT',
+        nameZh: '兆麟運動場', nameEn: 'Siu Lun SG', distZh: '屯門', distEn: 'Tuen Mun',
+        specZh: '355m · 6線110m', specEn: '355m · 6L 110m', is400m: false,
+        openHour: 6, closeHour: 22,
+        todayHoursZh: '06:30–22:30',
+        hoursZh: '常規 06:30–22:30',
+        phone: '2441 2609',
+        url: 'https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38',
+        closure: null, notice: null
+      },
+      {
+        id: 'tin-shui-wai', lat: 22.45470, lng: 114.00474, region: 'NT',
+        nameZh: '天水圍運動場', nameEn: 'Tin Shui Wai SG', distZh: '元朗', distEn: 'Yuen Long',
+        specZh: '標準 400m 8線', specEn: 'Std 400m 8L', is400m: true,
+        openHour: 7, closeHour: 22,
+        todayHoursZh: '06:30–22:30',
+        hoursZh: '常規 06:30–22:30',
+        phone: '2617 3622',
+        url: 'https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38',
+        closure: null,
+        notice: { zh: '每月第2及4個週三 11:00–16:00 場地保養', en: 'Maint: 2nd & 4th Wed 11:00–16:00' }
+      },
+      {
+        id: 'sai-kung-tsk', lat: 22.38350, lng: 114.27340, region: 'NT',
+        nameZh: '西貢鄧肇堅運動場', nameEn: 'Sai Kung TSK SG', distZh: '西貢', distEn: 'Sai Kung',
+        specZh: '標準 400m 8線', specEn: 'Std 400m 8L', is400m: true,
+        openHour: 6, closeHour: 22,
+        todayHoursZh: '06:30–22:30',
+        hoursZh: '常規 06:30–22:30',
+        phone: '2791 6410',
+        url: 'https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38',
+        closure: null, notice: null
+      },
+      {
+        id: 'tseung-kwan-o', lat: 22.31189, lng: 114.26394, region: 'NT',
+        nameZh: '將軍澳運動場', nameEn: 'Tseung Kwan O SG', distZh: '西貢', distEn: 'Sai Kung',
+        specZh: '標準 400m 8線（主場）', specEn: 'Std 400m 8L (Main)', is400m: true,
+        openHour: 6, closeHour: 22,
+        todayHoursZh: '主場 06:30–22:30（副場全日暫停）',
+        hoursZh: '常規 06:30–22:30',
+        phone: '2177 0801',
+        url: 'https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38',
+        closure: null,
+        notice: { zh: '主場逢週一保養；今日副場全日暫停開放', en: 'Main turf maint: Mon; Warm-up track closed today' }
+      }
+    ];
+
+    // Anchor date 2026-12-22 (Dec 2026 is current month)
+    const TODAY_ISO = '2026-12-22';
+    const MONTHS = [
+      { key: '2026-12', year: 2026, month: 12, labelZh: '2026年12月（今個月）', labelEn: 'Dec 2026 (This Month)', isCurrent: true },
+      { key: '2027-01', year: 2027, month: 1, labelZh: '2027年1月', labelEn: 'Jan 2027', isCurrent: false }
+    ];
+    const DOW_ZH = ['週日','週一','週二','週三','週四','週五','週六'];
+    const DOW_EN = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    const DATES = [];
+    MONTHS.forEach(m => {
+      const daysInMonth = new Date(m.year, m.month, 0).getDate();
+      for (let day = 1; day <= daysInMonth; day++) {
+        const d = new Date(m.year, m.month - 1, day);
+        const iso = `${m.year}-${String(m.month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+        const isToday = iso === TODAY_ISO;
+        DATES.push({
+          idx: DATES.length,
+          monthKey: m.key,
+          year: m.year,
+          month: m.month,
+          iso,
+          isToday,
+          labelZh: `${isToday?'今日 ':''}${m.month}/${day} ${DOW_ZH[d.getDay()]}`,
+          labelEn: `${isToday?'Today ':''}${m.month}/${day} ${DOW_EN[d.getDay()]}`,
+          fullZh: `${m.year}年${m.month}月${day}日（${DOW_ZH[d.getDay()]}）${isToday?' · 今日':''}`,
+          fullEn: `${day}/${m.month}/${m.year} (${DOW_EN[d.getDay()]})${isToday?' · Today':''}`,
+          dow: d.getDay(),
+          dayNum: day
+        });
+      }
+    });
+    const TODAY_IDX = DATES.findIndex(x => x.iso === TODAY_ISO);
+
+    const state = {
+      lang: 'zh',
+      dateIdx: TODAY_IDX,
+      calMonthIdx: 0,
+      rangeStart: null,
+      rangeEnd: null,
+      rangePicking: false,
+      availModalAll: false,
+      filterOpenOnly: false,
+      focusHour: 19,
+      region: 'ALL',
+      favOnly: false,
+      only400m: false,
+      search: '',
+      expandedId: null,
+      favorites: new Set(),
+      overrides: {} // 'open' | 'closed'
+    };
+
+    function loadPersisted() {
+      try {
+        const f = localStorage.getItem('fl_tb22_favs');
+        if (f) JSON.parse(f).forEach(x => state.favorites.add(x));
+        const o = localStorage.getItem('fl_tb22_ov');
+        if (o) state.overrides = JSON.parse(o) || {};
+      } catch (e) {}
+    }
+    function savePersisted() {
+      try {
+        localStorage.setItem('fl_tb22_favs', JSON.stringify(Array.from(state.favorites)));
+        localStorage.setItem('fl_tb22_ov', JSON.stringify(state.overrides));
+      } catch (e) {}
+    }
+
+    function hash(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return Math.abs(h);
+    }
+
+    function inRange(d, f, t) { return d >= f && d <= t; }
+
+    // Binary verified 2026-12-22 schedule: 'open' (green, usable) or 'closed' (dark grey, unusable)
+    function getVerifiedToday20261222(id, hour) {
+      switch (id) {
+        case 'wan-chai': return 'closed';
+        case 'aberdeen': return (hour >= 7 && hour < 22) ? 'open' : 'closed';
+        case 'siu-sai-wan': return (hour >= 6 && hour < 22) ? 'open' : 'closed';
+        case 'causeway-bay': return ((hour >= 6 && hour < 15) || hour === 17) ? 'open' : 'closed';
+        case 'kowloon-tsai': return (hour >= 6 && hour < 18) ? 'open' : 'closed';
+        case 'perth-street': return ((hour >= 6 && hour < 10) || (hour >= 12 && hour < 16) || (hour >= 18 && hour < 22)) ? 'open' : 'closed';
+        case 'sham-shui-po': return (hour >= 6 && hour < 22) ? 'open' : 'closed';
+        case 'hammer-hill': return (hour >= 6 && hour < 23) ? 'open' : 'closed';
+        case 'kowloon-bay': return 'closed';
+        case 'tin-shui-wai': return (hour >= 6 && hour < 22) ? 'open' : 'closed';
+        case 'north-district': return ((hour >= 6 && hour < 8) || (hour >= 18 && hour < 22)) ? 'open' : 'closed';
+        case 'tai-po': return (hour === 7 || (hour >= 18 && hour < 22)) ? 'open' : 'closed';
+        case 'siu-lun': return (hour >= 6 && hour < 22) ? 'open' : 'closed';
+        case 'tuen-mun-tsk': return ((hour >= 6 && hour < 8) || (hour >= 18 && hour < 22)) ? 'open' : 'closed';
+        case 'sha-tin': return (hour >= 7 && hour < 22) ? 'open' : 'closed';
+        case 'ma-on-shan': return (hour >= 6 && hour < 22) ? 'open' : 'closed';
+        case 'shing-mun-valley': return (hour >= 6 && hour < 22) ? 'open' : 'closed';
+        case 'wo-yi-hop': return (hour >= 6 && hour < 22) ? 'open' : 'closed';
+        case 'kwai-chung': return (hour >= 6 && hour < 22) ? 'open' : 'closed';
+        case 'tsing-yi': return ((hour >= 6 && hour < 8) || (hour >= 18 && hour < 22)) ? 'open' : 'closed';
+        case 'tseung-kwan-o': return (hour >= 6 && hour < 22) ? 'open' : 'closed';
+        case 'sai-kung-tsk': return (hour >= 6 && hour < 22) ? 'open' : 'closed';
+        default: return null;
+      }
+    }
+
+    // Auto-load official LCSD Excel-parsed schedules.json when hosted on GitHub Pages
+    let LIVE_EXCEL_DATA = null;
+    async function loadLiveExcelJson() {
+      try {
+        const res = await fetch('./schedules.json', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.venues) {
+          LIVE_EXCEL_DATA = data;
+          const tip = document.getElementById('tipText');
+          if (tip && data.updatedAt) {
+            tip.innerHTML = `已自動同步康文署官方 <b>Excel 緩步跑時間表</b>（更新時間：${data.updatedAt}）。<b>綠格可使用 / 深灰格不能使用</b>；點任何一行可睇附近最近 3 個開放場地。`;
+          }
+          renderAll();
+        }
+      } catch (e) { /* standalone preview fallback */ }
+    }
+
+    function getStatus(v, dateObj, hour) {
+      const k = `${v.id}|${dateObj.iso}|${hour}`;
+      if (state.overrides[k]) {
+        return { status: state.overrides[k] === 'open' ? 'open' : 'closed', manual: true };
+      }
+      if (v.nonPublic) return { status: 'closed', nonPublic: true };
+      if (LIVE_EXCEL_DATA && LIVE_EXCEL_DATA.venues && LIVE_EXCEL_DATA.venues[v.id]) {
+        const dRec = LIVE_EXCEL_DATA.venues[v.id].days && LIVE_EXCEL_DATA.venues[v.id].days[dateObj.iso];
+        if (dRec && Array.isArray(dRec.openHours)) {
+          return { status: dRec.openHours.includes(hour) ? 'open' : 'closed', excel: true };
+        }
+      }
+      if (v.closure && inRange(dateObj.iso, v.closure.from, v.closure.to)) return { status: 'closed', closure: true };
+      if (dateObj.iso === '2026-12-22') {
+        const ver = getVerifiedToday20261222(v.id, hour);
+        if (ver) return { status: ver, verified: true };
+      }
+      if (hour < v.openHour || hour >= v.closeHour) return { status: 'closed', off: true };
+      if (v.mondaySplit && dateObj.dow === 1 && hour >= 9 && hour < 17) return { status: 'closed', maint: true };
+      if (v.id === 'tuen-mun-tsk' && dateObj.dow === 1 && hour >= 12 && hour < 16) return { status: 'closed', maint: true };
+      if (v.id === 'tin-shui-wai' && dateObj.dow === 3 && hour >= 11 && hour < 16) {
+        const w = Math.ceil(dateObj.dayNum / 7);
+        if (w === 2 || w === 4) return { status: 'closed', maint: true };
+      }
+
+      // Deterministic demo schedule for future dates
+      const block = Math.floor(hour / 2);
+      const r = hash(`${v.id}-${dateObj.iso}-${block}`) % 100;
+      const isWeekend = dateObj.dow === 0 || dateObj.dow === 6;
+      if (!isWeekend && hour >= 8 && hour < 16 && r < 22) return { status: 'closed', demo: true };
+      if (hour >= 18 && hour < 22 && r < 15) return { status: 'closed', demo: true };
+      return { status: 'open', demo: true };
+    }
+
+    function haversineKm(lat1, lng1, lat2, lng2) {
+      const R = 6371;
+      const rad = x => x * Math.PI / 180;
+      const a = Math.sin(rad(lat2 - lat1)/2)**2 +
+                Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(rad(lng2 - lng1)/2)**2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function getNearestOpen(src, dateObj, hour, limit = 3) {
+      const list = [];
+      VENUES.forEach(v => {
+        if (v.id === src.id) return;
+        if (getStatus(v, dateObj, hour).status === 'open') {
+          list.push({ v, d: haversineKm(src.lat, src.lng, v.lat, v.lng) });
+        }
+      });
+      list.sort((a, b) => a.d - b.d);
+      return list.slice(0, limit);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__tt);
+      window.__tt = setTimeout(() => el.classList.add('hidden'), 2000);
+    }
+
+    function getFiltered() {
+      const q = state.search.trim().toLowerCase();
+      const dateObj = DATES[state.dateIdx];
+      const activeR = getActiveRange();
+      return VENUES.filter(v => {
+        if (state.region !== 'ALL' && v.region !== state.region) return false;
+        if (state.favOnly && !state.favorites.has(v.id)) return false;
+        if (state.only400m && !v.is400m) return false;
+        if (q && !`${v.nameZh} ${v.nameEn} ${v.distZh} ${v.distEn}`.toLowerCase().includes(q)) return false;
+        if (state.filterOpenOnly) {
+          const ok = activeR
+            ? isVenueOpenForRange(v, dateObj, activeR.start, activeR.end)
+            : (getStatus(v, dateObj, state.focusHour).status === 'open');
+          if (!ok) return false;
+        }
+        return true;
+      });
+    }
+
+    function isVenueOpenForRange(v, dateObj, startH, endH) {
+      const a = Math.min(startH, endH);
+      const b = Math.max(startH, endH);
+      for (let h = a; h <= b; h++) {
+        if (getStatus(v, dateObj, h).status !== 'open') return false;
+      }
+      return true;
+    }
+
+    function getActiveRange() {
+      if (state.rangeStart === null) return null;
+      const b = state.rangeEnd === null ? state.rangeStart : state.rangeEnd;
+      return { start: Math.min(state.rangeStart, b), end: Math.max(state.rangeStart, b) };
+    }
+
+    function formatRangeLabel(r) {
+      return `${String(r.start).padStart(2,'0')}:00–${String(r.end + 1).padStart(2,'0')}:00`;
+    }
+
+    function handleHourPick(hour) {
+      const zh = state.lang === 'zh';
+      // Tapping the same selected single hour cancels selection
+      if (state.rangeStart !== null && state.rangeStart === hour && state.rangeEnd === hour) {
+        state.rangeStart = null;
+        state.rangeEnd = null;
+        state.rangePicking = false;
+        state.filterOpenOnly = false;
+        showToast(zh ? '已取消選取時段' : 'Time range cleared');
+        renderAll();
+        return;
+      }
+      if (!state.rangePicking || state.rangeStart === null) {
+        state.rangeStart = hour;
+        state.rangeEnd = hour;
+        state.rangePicking = true;
+        state.focusHour = hour;
+        showToast(zh ? `已選開始 ${String(hour).padStart(2,'0')}:00（再撳同格取消 / 撳另一格選結束）` : `Start ${String(hour).padStart(2,'0')}:00 (tap again to clear / tap another for end)`);
+      } else {
+        const a = Math.min(state.rangeStart, hour);
+        const b = Math.max(state.rangeStart, hour);
+        state.rangeStart = a;
+        state.rangeEnd = b;
+        state.rangePicking = false;
+        state.focusHour = a;
+        showToast(zh ? `已選時段 ${formatRangeLabel({ start: a, end: b })}` : `Selected ${formatRangeLabel({ start: a, end: b })}`);
+      }
+      renderAll();
+    }
+
+    function renderAvailableModal() {
+      const zh = state.lang === 'zh';
+      const dateObj = DATES[state.dateIdx];
+      const r = getActiveRange();
+      if (!r) return;
+      const rangeStr = formatRangeLabel(r);
+      document.getElementById('availModalTitle').textContent = zh
+        ? `${rangeStr} 可使用運動場`
+        : `Open Tracks (${rangeStr})`;
+      document.getElementById('availModalSub').textContent = zh ? dateObj.fullZh : dateObj.fullEn;
+
+      const basePool = state.availModalAll ? VENUES : getFiltered();
+      const openVenues = basePool.filter(v => isVenueOpenForRange(v, dateObj, r.start, r.end));
+
+      document.getElementById('availModalCount').textContent = zh
+        ? `共 ${openVenues.length} 個場地全程可使用${state.availModalAll ? '（全港）' : '（目前篩選）'}`
+        : `${openVenues.length} tracks open full range${state.availModalAll ? ' (All HK)' : ' (Filtered)'}`;
+      const scopeBtn = document.getElementById('btnToggleAvailScope');
+      scopeBtn.textContent = state.availModalAll
+        ? (zh ? '只睇目前篩選' : 'Filtered only')
+        : (zh ? '顯示全港 (22)' : 'All HK (22)');
+
+      const listEl = document.getElementById('availModalList');
+      if (openVenues.length === 0) {
+        listEl.innerHTML = `<div class="py-8 text-center text-xs text-slate-500">${zh ? '呢段時間暫時無全程可用嘅運動場，試下轉用全港篩選或縮短時段。' : 'No tracks open for this entire range.'}</div>`;
+      } else {
+        listEl.innerHTML = openVenues.map(v => {
+          const gmaps = `https://www.google.com/maps/dir/?api=1&destination=${v.lat},${v.lng}`;
+          const hrsTxt = dateObj.iso === '2026-12-22' ? v.todayHoursZh : v.hoursZh;
+          return `<div class="rounded-xl border border-slate-200 bg-slate-50/70 p-2.5 flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                <button data-avail-jump="${v.id}" class="text-xs font-extrabold text-slate-900 hover:text-emerald-700 truncate text-left">${zh ? v.nameZh : v.nameEn}</button>
+              </div>
+              <div class="text-[10px] text-slate-500 mt-0.5">${zh ? v.distZh : v.distEn} · ${zh ? v.specZh : v.specEn}</div>
+              <div class="text-[10px] font-semibold text-emerald-700 mt-0.5">${hrsTxt}</div>
+            </div>
+            <div class="flex flex-col items-end gap-1 shrink-0">
+              <a href="${gmaps}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold hover:bg-emerald-700">${zh ? '導航 ↗' : 'Map ↗'}</a>
+              ${v.phone ? `<a href="tel:${v.phone.replace(/\s+/g,'')}" class="text-[10px] font-semibold text-slate-600 hover:underline">📞 ${v.phone}</a>` : ''}
+            </div>
+          </div>`;
+        }).join('');
+        listEl.querySelectorAll('[data-avail-jump]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const tid = btn.dataset.availJump;
+            document.getElementById('availableListModal').classList.add('hidden');
+            state.expandedId = tid;
+            renderAll();
+            setTimeout(() => {
+              const el = document.getElementById(`row-${tid}`);
+              if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 50);
+          });
+        });
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openAvailableModal() {
+      if (!getActiveRange()) return;
+      state.availModalAll = false;
+      renderAvailableModal();
+      document.getElementById('availableListModal').classList.remove('hidden');
+    }
+
+    function closeAvailableModal() {
+      document.getElementById('availableListModal').classList.add('hidden');
+    }
+
+    function renderStatic() {
+      const zh = state.lang === 'zh';
+      const dateObj = DATES[state.dateIdx];
+      document.getElementById('btnLang').textContent = zh ? 'Eng' : '中';
+      document.getElementById('appTitle').textContent = zh ? 'FastLab 全港運動場開放時間板' : 'FastLab HK Track Availability Board';
+      document.getElementById('appSubtitle').textContent = zh ? '22 個運動場 · 綠格可使用 / 深灰格不能使用' : '22 tracks · Green = Open / Dark Grey = Unavailable';
+      const dtSpan = document.getElementById('btnDateTodayText');
+      if (dtSpan) dtSpan.textContent = zh ? dateObj.labelZh : dateObj.labelEn;
+      document.getElementById('favBtnText').textContent = zh ? '最愛' : 'Favs';
+      document.getElementById('btn400mOnly').textContent = zh ? '標準 400m' : 'Standard 400m';
+      const monthSel = document.getElementById('monthSelect');
+      if (monthSel) {
+        monthSel.value = dateObj.monthKey;
+        Array.from(monthSel.options).forEach(opt => {
+          const mm = MONTHS.find(x => x.key === opt.value);
+          if (mm) opt.textContent = zh ? mm.labelZh : mm.labelEn;
+        });
+      }
+      const mBadge = document.getElementById('monthBannerBadge');
+      if (mBadge) mBadge.textContent = zh ? '今個月：12月' : 'This Month: Dec';
+      const dSum = document.getElementById('selectedDateSummary');
+      if (dSum) dSum.textContent = zh ? dateObj.fullZh : dateObj.fullEn;
+      const jToday = document.getElementById('btnJumpToday');
+      if (jToday) {
+        jToday.textContent = zh ? '返今日 12/22' : 'Today 12/22';
+        jToday.classList.toggle('hidden', dateObj.isToday);
+      }
+      document.getElementById('searchInput').placeholder = zh ? '搜尋場地或地區...' : 'Search track...';
+      document.getElementById('legOpen').textContent = zh ? '可使用' : 'Open';
+      document.getElementById('legClosed').textContent = zh ? '不能使用（關閉 / 不開放）' : 'Unavailable (Closed / No Public)';
+      document.getElementById('colVenueLabel').textContent = zh ? '運動場（地區）' : 'Track (District)';
+      document.getElementById('colStatusLabel').textContent = `${String(state.focusHour).padStart(2,'0')}:00`;
+      const activeR = getActiveRange();
+      if (activeR) {
+        document.getElementById('focusTimeLabel').textContent = zh
+          ? (state.rangePicking ? `已選開始：${String(activeR.start).padStart(2,'0')}:00（再撳第二格）` : `已選時段：${formatRangeLabel(activeR)}`)
+          : (state.rangePicking ? `Start: ${String(activeR.start).padStart(2,'0')}:00 (tap end)` : `Range: ${formatRangeLabel(activeR)}`);
+      } else {
+        document.getElementById('focusTimeLabel').textContent = zh
+          ? `檢視時間：${String(state.focusHour).padStart(2,'0')}:00`
+          : `Focus: ${String(state.focusHour).padStart(2,'0')}:00`;
+      }
+      document.getElementById('tipText').innerHTML = zh
+        ? '已核對今日 <b>(12/22 週二)</b> 康文署及各場地公布嘅公眾開放時間（已剔除元朗大球場、長洲運動場、粉嶺遊樂場）。點上方小時（06–22）移動藍色檢視線；<b>點任何一行運動場</b>可睇準確開放時段、官方連結及<b>附近最近 3 個可使用運動場</b>。未來日期色塊屬示範排期。'
+        : 'Verified for today <b>(22 Dec)</b> via LCSD / startline.hk (Yuen Long Stadium, Cheung Chau & Fanling RG removed). Tap any hour (06–22) to move the blue line; <b>tap any row</b> to see exact hours & <b>3 nearest open tracks</b>.';
+      document.getElementById('closureHeader').innerHTML = `<i data-lucide="alert-circle" class="w-3.5 h-3.5 text-slate-600"></i> ${zh ? '特別安排及工程備註（2026 年 12 月）' : 'Special Notices & Works (Dec 2026)'}`;
+
+      document.querySelectorAll('.reg-btn').forEach(btn => {
+        const active = btn.dataset.region === state.region;
+        btn.className = active
+          ? 'reg-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500 text-slate-950 transition whitespace-nowrap'
+          : 'reg-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300 hover:text-white transition whitespace-nowrap';
+        if (btn.dataset.region === 'ALL') btn.textContent = zh ? '全港 (22)' : 'All (22)';
+        if (btn.dataset.region === 'HK') btn.textContent = zh ? '港島 (4)' : 'HKI (4)';
+        if (btn.dataset.region === 'KLN') btn.textContent = zh ? '九龍 (5)' : 'Kln (5)';
+        if (btn.dataset.region === 'NT') btn.textContent = zh ? '新界 (13)' : 'NT (13)';
+      });
+
+      document.getElementById('btnFavOnly').className = state.favOnly
+        ? 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-400 text-slate-950 transition whitespace-nowrap inline-flex items-center gap-1'
+        : 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300 hover:text-amber-300 transition whitespace-nowrap inline-flex items-center gap-1';
+      document.getElementById('btn400mOnly').className = state.only400m
+        ? 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-white text-slate-900 transition whitespace-nowrap'
+        : 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300 hover:text-white transition whitespace-nowrap';
+    }
+
+    function renderHourAxis() {
+      const axis = document.getElementById('hourAxis');
+      axis.innerHTML = HOURS.map(h => {
+        const active = h === state.focusHour;
+        const r = getActiveRange();
+        const inR = r && h >= r.start && h <= r.end;
+        const cls = inR ? 'bg-sky-600 text-white' : (active ? 'bg-slate-900 text-white' : 'text-slate-500 hover:bg-slate-200');
+        return `<button data-hour="${h}" class="py-1 rounded text-[10px] font-bold transition ${cls}">${String(h).padStart(2,'0')}</button>`;
+      }).join('');
+      axis.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          handleHourPick(Number(btn.dataset.hour));
+        });
+      });
+    }
+
+    function renderRows() {
+      const zh = state.lang === 'zh';
+      const dateObj = DATES[state.dateIdx];
+      const venues = getFiltered();
+
+      const activeR = getActiveRange();
+      const q = state.search.trim().toLowerCase();
+      const baseVenues = VENUES.filter(v => {
+        if (state.region !== 'ALL' && v.region !== state.region) return false;
+        if (state.favOnly && !state.favorites.has(v.id)) return false;
+        if (state.only400m && !v.is400m) return false;
+        if (q && !`${v.nameZh} ${v.nameEn} ${v.distZh} ${v.distEn}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      let cOpen = 0, cClosed = 0;
+      baseVenues.forEach(v => {
+        const ok = activeR ? isVenueOpenForRange(v, dateObj, activeR.start, activeR.end) : (getStatus(v, dateObj, state.focusHour).status === 'open');
+        if (ok) cOpen++;
+        else cClosed++;
+      });
+      document.getElementById('focusStats').innerHTML = `
+        <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">${zh ? '可用' : 'Open'} ${cOpen}</span>
+        <span class="px-2 py-0.5 rounded bg-slate-700 text-white">${zh ? '不可用' : 'Closed'} ${cClosed}</span>
+      `;
+      const btnShow = document.getElementById('btnShowAvailRange');
+      const btnClr = document.getElementById('btnClearRange');
+      if (btnShow && btnClr) {
+        if (activeR) {
+          btnShow.classList.remove('hidden');
+          btnClr.classList.remove('hidden');
+          if (state.filterOpenOnly) {
+            btnShow.className = 'px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold shadow-sm transition inline-flex items-center gap-1';
+            document.getElementById('btnShowAvailRangeText').textContent = zh
+              ? `顯示緊可用 (${cOpen}) · 顯示返全部`
+              : `Showing Open (${cOpen}) · Show All`;
+          } else {
+            btnShow.className = 'px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-sm transition inline-flex items-center gap-1';
+            document.getElementById('btnShowAvailRangeText').textContent = zh
+              ? `只顯示 ${formatRangeLabel(activeR)} 可用 (${cOpen})`
+              : `Only Open ${formatRangeLabel(activeR)} (${cOpen})`;
+          }
+          btnClr.textContent = zh ? '清除時段' : 'Clear';
+        } else {
+          btnShow.classList.add('hidden');
+          btnClr.classList.add('hidden');
+        }
+      }
+
+      const rowsEl = document.getElementById('timelineRows');
+      if (venues.length === 0) {
+        rowsEl.innerHTML = `<div class="p-8 text-center text-xs text-slate-500">${zh ? '找不到符合篩選條件的運動場' : 'No matching tracks'}</div>`;
+        return;
+      }
+
+      rowsEl.innerHTML = venues.map(v => {
+        const cur = getStatus(v, dateObj, state.focusHour);
+        const isOpen = cur.status === 'open';
+        const chipCls = isOpen ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-700 text-white';
+        const chipTxt = isOpen ? (zh ? '可用' : 'Open') : (zh ? '不可用' : 'Closed');
+        const isExp = state.expandedId === v.id;
+        const isFav = state.favorites.has(v.id);
+
+        const bars = HOURS.map(h => {
+          const info = getStatus(v, dateObj, h);
+          const colorCls = info.status === 'open' ? 'cell-open' : 'cell-closed';
+          const inRangeSel = activeR && h >= activeR.start && h <= activeR.end;
+          const selCls = inRangeSel ? 'cell-range rounded-sm' : (h === state.focusHour ? 'cell-selected rounded-sm' : 'rounded-[2px]');
+          const title = `${String(h).padStart(2,'0')}:00 — ${info.status === 'open' ? (zh?'可使用':'Open') : (zh?'不能使用':'Closed')}`;
+          return `<div class="h-6 ${colorCls} ${selCls} transition-transform cursor-pointer" data-cell-venue="${v.id}" data-cell-hour="${h}" title="${title}"></div>`;
+        }).join('');
+
+        let drawer = '';
+        if (isExp) {
+          const alts = getNearestOpen(v, dateObj, state.focusHour, 3);
+          const altRows = alts.map(a => {
+            const dStr = a.d < 1 ? `${Math.round(a.d*1000)}m` : `${a.d.toFixed(1)} km`;
+            const gmaps = `https://www.google.com/maps/dir/?api=1&destination=${a.v.lat},${a.v.lng}`;
+            return `<div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                <button data-jump="${a.v.id}" class="text-xs font-bold text-slate-900 hover:text-emerald-700 truncate">${zh ? a.v.nameZh : a.v.nameEn}</button>
+                <span class="text-[10px] font-semibold text-slate-500">${dStr}</span>
+              </div>
+              <a href="${gmaps}" target="_blank" rel="noopener noreferrer" class="text-[10px] font-bold text-emerald-700 hover:underline shrink-0">${zh ? '導航 ↗' : 'Map ↗'}</a>
+            </div>`;
+          }).join('');
+
+          const closureMsg = (v.closure && inRange(dateObj.iso, v.closure.from, v.closure.to))
+            ? `<div class="px-2.5 py-1.5 rounded-lg bg-slate-200 border border-slate-300 text-[11px] font-semibold text-slate-800">⚠️ ${zh ? v.closure.zh : v.closure.en}</div>`
+            : '';
+          const noticeMsg = v.notice
+            ? `<div class="px-2.5 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-700">ℹ️ ${zh ? v.notice.zh : v.notice.en}</div>`
+            : '';
+
+          const hrsLine = dateObj.iso === '2026-12-22'
+            ? `<span class="font-bold text-emerald-700">${zh ? '今日許可：' : 'Today: '}${v.todayHoursZh}</span>`
+            : `<span>${v.hoursZh}</span>`;
+
+          drawer = `<div class="bg-slate-50 border-t border-slate-200 px-3 py-3 space-y-2.5 expand-anim">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs text-slate-600 flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span class="font-bold text-slate-900">${zh ? v.nameZh : v.nameEn}</span>
+                ${hrsLine}
+                ${v.phone ? `<a href="tel:${v.phone.replace(/\s+/g,'')}" class="font-semibold text-slate-700 hover:underline">📞 ${v.phone}</a>` : ''}
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button data-fav-toggle="${v.id}" class="px-2 py-1 rounded-lg border text-[11px] font-bold ${isFav ? 'bg-amber-50 border-amber-300 text-amber-700' : 'bg-white border-slate-200 text-slate-600'}">★ ${isFav ? (zh?'已收藏':'Saved') : (zh?'收藏':'Save')}</button>
+                <a href="${v.url}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-bold hover:bg-slate-800">${zh ? '官方時間表 ↗' : 'Official ↗'}</a>
+              </div>
+            </div>
+
+            ${closureMsg}
+            ${noticeMsg}
+
+            <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+              <span class="text-[11px] font-bold text-slate-500 mr-1">${zh ? `手動改 ${String(state.focusHour).padStart(2,'0')}:00：` : `Set ${String(state.focusHour).padStart(2,'0')}:00:`}</span>
+              <button data-ov-venue="${v.id}" data-ov-status="open" class="px-2.5 py-0.5 rounded bg-emerald-500 hover:bg-emerald-600 text-white text-[11px] font-bold">${zh?'可使用':'Open'}</button>
+              <button data-ov-venue="${v.id}" data-ov-status="closed" class="px-2.5 py-0.5 rounded bg-slate-700 hover:bg-slate-800 text-white text-[11px] font-bold">${zh?'不能使用':'Closed'}</button>
+              <button data-ov-clear="${v.id}" class="px-2 py-0.5 rounded text-slate-500 hover:text-slate-800 text-[11px] font-semibold">${zh?'還原':'Reset'}</button>
+            </div>
+
+            <div class="space-y-1.5 pt-1">
+              <div class="text-[11px] font-extrabold text-slate-700">📍 ${zh ? `${String(state.focusHour).padStart(2,'0')}:00 附近最近可使用場地：` : `Nearest open tracks at ${String(state.focusHour).padStart(2,'0')}:00:`}</div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">${altRows || `<div class="text-xs text-slate-500">${zh?'此時段附近無其他開放場地':'None open nearby'}</div>`}</div>
+            </div>
+          </div>`;
+        }
+
+        return `<div id="row-${v.id}" class="scroll-mt-32">
+          <div class="flex items-center px-3 py-2 hover:bg-slate-50 transition ${isExp ? 'bg-slate-50' : ''}">
+            <button data-toggle-row="${v.id}" class="w-[185px] sm:w-[220px] shrink-0 pr-2.5 flex items-center justify-between gap-2 text-left">
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-slate-900 truncate flex items-center gap-1">
+                  ${isFav ? '<span class="text-amber-500 text-[11px]">★</span>' : ''}
+                  <span class="truncate">${zh ? v.nameZh : v.nameEn}</span>
+                </div>
+                <div class="text-[10px] text-slate-500 truncate">${zh ? v.distZh : v.distEn} · ${zh ? v.specZh : v.specEn}</div>
+              </div>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${chipCls}">${chipTxt}</span>
+            </button>
+            <div class="flex-1 grid gap-[2px]" style="grid-template-columns: repeat(17, minmax(0, 1fr));">
+              ${bars}
+            </div>
+          </div>
+          ${drawer}
+        </div>`;
+      }).join('');
+
+      rowsEl.querySelectorAll('[data-toggle-row]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.toggleRow;
+          state.expandedId = state.expandedId === id ? null : id;
+          renderRows();
+        });
+      });
+      rowsEl.querySelectorAll('[data-cell-hour]').forEach(cell => {
+        cell.addEventListener('click', () => {
+          const h = Number(cell.dataset.cellHour);
+          const vid = cell.dataset.cellVenue;
+          const vObj = VENUES.find(x => x.id === vid);
+          const isGreen = vObj && getStatus(vObj, dateObj, h).status === 'open';
+          if (isGreen || state.rangePicking) {
+            handleHourPick(h);
+          } else {
+            state.focusHour = h;
+            renderAll();
+          }
+        });
+      });
+      rowsEl.querySelectorAll('[data-fav-toggle]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.favToggle;
+          if (state.favorites.has(id)) state.favorites.delete(id);
+          else state.favorites.add(id);
+          savePersisted();
+          renderRows();
+        });
+      });
+      rowsEl.querySelectorAll('[data-ov-venue]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = `${btn.dataset.ovVenue}|${dateObj.iso}|${state.focusHour}`;
+          state.overrides[key] = btn.dataset.ovStatus;
+          savePersisted();
+          showToast(zh ? '已更新該小時狀態' : 'Updated status');
+          renderAll();
+        });
+      });
+      rowsEl.querySelectorAll('[data-ov-clear]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = `${btn.dataset.ovClear}|${dateObj.iso}|${state.focusHour}`;
+          delete state.overrides[key];
+          savePersisted();
+          showToast(zh ? '已還原預設狀態' : 'Reset to default');
+          renderAll();
+        });
+      });
+      rowsEl.querySelectorAll('[data-jump]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tid = btn.dataset.jump;
+          state.region = 'ALL';
+          state.favOnly = false;
+          state.only400m = false;
+          state.search = '';
+          document.getElementById('searchInput').value = '';
+          state.expandedId = tid;
+          renderAll();
+          setTimeout(() => {
+            const el = document.getElementById(`row-${tid}`);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 50);
+        });
+      });
+    }
+
+    function renderNotices() {
+      const zh = state.lang === 'zh';
+      const items = VENUES.filter(v => v.closure || v.nonPublic || (v.notice && v.notice.from));
+      document.getElementById('closureCompactList').innerHTML = items.map(v => {
+        const text = v.closure
+          ? (zh ? v.closure.zh : v.closure.en)
+          : (zh ? v.notice.zh : v.notice.en);
+        return `<div class="px-3 py-2 rounded-xl border bg-slate-50 border-slate-200 text-slate-800">
+          <div class="font-extrabold">${zh ? v.nameZh : v.nameEn} <span class="font-medium text-slate-500">(${zh ? v.distZh : v.distEn})</span></div>
+          <div class="mt-0.5 text-slate-600">${text}</div>
+        </div>`;
+      }).join('');
+    }
+
+    function renderMonthDayStrip() {
+      const strip = document.getElementById('monthDayStrip');
+      if (!strip) return;
+      const cur = DATES[state.dateIdx];
+      const zh = state.lang === 'zh';
+      const days = DATES.filter(d => d.monthKey === cur.monthKey);
+      strip.innerHTML = days.map(d => {
+        const active = d.idx === state.dateIdx;
+        const dowTxt = zh ? DOW_ZH[d.dow].replace('週','') : DOW_EN[d.dow].slice(0,2);
+        const cls = active
+          ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+          : d.isToday
+            ? 'bg-emerald-50 text-emerald-900 border-emerald-400 hover:bg-emerald-100'
+            : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
+        return `<button data-date-idx="${d.idx}" class="shrink-0 min-w-[38px] px-1.5 py-1 rounded-lg border text-center transition ${cls}" title="${zh ? d.fullZh : d.fullEn}">
+          <div class="text-[9px] font-semibold opacity-80 leading-none">${d.isToday ? (zh ? '今日' : 'Now') : dowTxt}</div>
+          <div class="text-[11px] font-extrabold leading-tight mt-0.5">${d.dayNum}</div>
+        </button>`;
+      }).join('');
+      strip.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.dateIdx = Number(btn.dataset.dateIdx);
+          renderAll();
+        });
+      });
+      const activeBtn = strip.querySelector(`[data-date-idx="${state.dateIdx}"]`);
+      if (activeBtn && activeBtn.scrollIntoView) {
+        activeBtn.scrollIntoView({ behavior: 'auto', block: 'nearest', inline: 'center' });
+      }
+    }
+
+    function renderCalendarModal() {
+      const zh = state.lang === 'zh';
+      const m = MONTHS[state.calMonthIdx] || MONTHS[0];
+      document.getElementById('calMonthTitle').textContent = zh ? `${m.year}年${m.month}月` : m.labelEn.replace(' (This Month)', '');
+      const subEl = document.getElementById('calMonthSub');
+      if (subEl) {
+        subEl.textContent = m.isCurrent ? (zh ? '今個月' : 'This Month') : (zh ? '下個月' : 'Next Month');
+        subEl.className = m.isCurrent ? 'text-[10px] font-semibold text-emerald-400 mt-0.5' : 'text-[10px] font-semibold text-slate-400 mt-0.5';
+      }
+      document.getElementById('calPrevMonth').disabled = state.calMonthIdx <= 0;
+      document.getElementById('calNextMonth').disabled = state.calMonthIdx >= MONTHS.length - 1;
+      document.getElementById('calBtnToday').textContent = zh ? '返今日 12/22' : 'Today 12/22';
+      document.getElementById('calBtnClose').textContent = zh ? '關閉' : 'Close';
+
+      const wds = zh ? ['日','一','二','三','四','五','六'] : ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+      document.getElementById('calWeekdays').innerHTML = wds.map(w => `<div>${w}</div>`).join('');
+
+      const firstDow = new Date(m.year, m.month - 1, 1).getDay();
+      const monthDays = DATES.filter(d => d.monthKey === m.key);
+      let cells = '';
+      for (let i = 0; i < firstDow; i++) {
+        cells += `<div class="h-9"></div>`;
+      }
+      monthDays.forEach(d => {
+        const active = d.idx === state.dateIdx;
+        const cls = active
+          ? 'bg-emerald-600 text-white font-extrabold shadow-sm'
+          : d.isToday
+            ? 'bg-emerald-50 text-emerald-800 border-2 border-emerald-500 font-extrabold hover:bg-emerald-100'
+            : 'text-slate-700 hover:bg-slate-100 font-semibold';
+        cells += `<button data-cal-idx="${d.idx}" class="h-9 w-full rounded-xl text-xs flex flex-col items-center justify-center leading-none transition ${cls}">
+          <span>${d.dayNum}</span>
+          ${d.isToday && !active ? `<span class="text-[8px] font-bold text-emerald-600 mt-0.5">${zh?'今':'Now'}</span>` : ''}
+        </button>`;
+      });
+      const grid = document.getElementById('calDaysGrid');
+      grid.innerHTML = cells;
+      grid.querySelectorAll('button[data-cal-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.dateIdx = Number(btn.dataset.calIdx);
+          closeCalendarModal();
+          renderAll();
+        });
+      });
+    }
+
+    function openCalendarModal() {
+      const cur = DATES[state.dateIdx];
+      const mIdx = MONTHS.findIndex(m => m.key === cur.monthKey);
+      state.calMonthIdx = mIdx >= 0 ? mIdx : 0;
+      renderCalendarModal();
+      document.getElementById('calendarModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeCalendarModal() {
+      document.getElementById('calendarModal').classList.add('hidden');
+    }
+
+    function renderAll() {
+      renderStatic();
+      renderMonthDayStrip();
+      renderHourAxis();
+      renderRows();
+      renderNotices();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function bindEvents() {
+      document.getElementById('btnLang').addEventListener('click', () => {
+        state.lang = state.lang === 'zh' ? 'en' : 'zh';
+        renderAll();
+      });
+      document.getElementById('btnPrevDay').addEventListener('click', () => {
+        if (state.dateIdx > 0) { state.dateIdx--; renderAll(); }
+      });
+      document.getElementById('btnNextDay').addEventListener('click', () => {
+        if (state.dateIdx < DATES.length - 1) { state.dateIdx++; renderAll(); }
+      });
+      document.getElementById('btnDateToday').addEventListener('click', () => {
+        openCalendarModal();
+      });
+      document.getElementById('calPrevMonth').addEventListener('click', () => {
+        if (state.calMonthIdx > 0) { state.calMonthIdx--; renderCalendarModal(); }
+      });
+      document.getElementById('calNextMonth').addEventListener('click', () => {
+        if (state.calMonthIdx < MONTHS.length - 1) { state.calMonthIdx++; renderCalendarModal(); }
+      });
+      document.getElementById('calBtnToday').addEventListener('click', () => {
+        state.dateIdx = TODAY_IDX;
+        closeCalendarModal();
+        renderAll();
+      });
+      document.getElementById('calBtnClose').addEventListener('click', closeCalendarModal);
+      document.getElementById('calendarModal').addEventListener('click', e => {
+        if (e.target.id === 'calendarModal') closeCalendarModal();
+      });
+      const btnJumpToday = document.getElementById('btnJumpToday');
+      if (btnJumpToday) {
+        btnJumpToday.addEventListener('click', () => {
+          state.dateIdx = TODAY_IDX; renderAll();
+        });
+      }
+      const monthSelect = document.getElementById('monthSelect');
+      if (monthSelect) {
+        monthSelect.addEventListener('change', e => {
+          const key = e.target.value;
+          const targetIdx = key === '2026-12'
+            ? TODAY_IDX
+            : DATES.findIndex(d => d.monthKey === key);
+          if (targetIdx >= 0) {
+            state.dateIdx = targetIdx;
+            renderAll();
+          }
+        });
+      }
+      document.querySelectorAll('.reg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.region = btn.dataset.region;
+          renderAll();
+        });
+      });
+      document.getElementById('btnFavOnly').addEventListener('click', () => {
+        state.favOnly = !state.favOnly;
+        renderAll();
+      });
+      document.getElementById('btn400mOnly').addEventListener('click', () => {
+        state.only400m = !state.only400m;
+        renderAll();
+      });
+      document.getElementById('searchInput').addEventListener('input', e => {
+        state.search = e.target.value;
+        renderRows();
+      });
+
+      const btnShowAvailRange = document.getElementById('btnShowAvailRange');
+      if (btnShowAvailRange) btnShowAvailRange.addEventListener('click', () => {
+        state.filterOpenOnly = !state.filterOpenOnly;
+        renderAll();
+      });
+      const btnClearRange = document.getElementById('btnClearRange');
+      if (btnClearRange) btnClearRange.addEventListener('click', () => {
+        state.rangeStart = null;
+        state.rangeEnd = null;
+        state.rangePicking = false;
+        state.filterOpenOnly = false;
+        renderAll();
+      });
+      document.getElementById('btnCloseAvailModal').addEventListener('click', closeAvailableModal);
+      document.getElementById('btnCloseAvailModalFoot').addEventListener('click', closeAvailableModal);
+      document.getElementById('availableListModal').addEventListener('click', e => {
+        if (e.target.id === 'availableListModal') closeAvailableModal();
+      });
+      document.getElementById('btnToggleAvailScope').addEventListener('click', () => {
+        state.availModalAll = !state.availModalAll;
+        renderAvailableModal();
+      });
+      document.getElementById('btnOpenImport').addEventListener('click', () => {
+        document.getElementById('importModal').classList.remove('hidden');
+      });
+      document.getElementById('btnCloseImport').addEventListener('click', () => {
+        document.getElementById('importModal').classList.add('hidden');
+      });
+      document.getElementById('importModal').addEventListener('click', e => {
+        if (e.target.id === 'importModal') e.currentTarget.classList.add('hidden');
+      });
+      document.getElementById('btnApplyImport').addEventListener('click', () => {
+        const raw = document.getElementById('importTextarea').value.trim();
+        if (!raw) return showToast('請先貼上 CSV 或 JSON');
+        let n = 0;
+        try {
+          if (raw.startsWith('{') || raw.startsWith('[')) {
+            const p = JSON.parse(raw);
+            if (Array.isArray(p)) {
+              p.forEach(item => {
+                if (item.venueId && item.date && item.hour !== undefined && item.status) {
+                  state.overrides[`${item.venueId}|${item.date}|${Number(item.hour)}`] = item.status === 'open' ? 'open' : 'closed';
+                  n++;
+                }
+              });
+            } else {
+              Object.entries(p).forEach(([k, val]) => { state.overrides[k] = val === 'open' ? 'open' : 'closed'; n++; });
+            }
+          } else {
+            raw.split(/\r?\n/).forEach(line => {
+              const parts = line.split(',').map(x => x.trim());
+              if (parts.length >= 4) {
+                state.overrides[`${parts[0]}|${parts[1]}|${Number(parts[2])}`] = parts[3] === 'open' ? 'open' : 'closed';
+                n++;
+              }
+            });
+          }
+          savePersisted();
+          document.getElementById('importModal').classList.add('hidden');
+          showToast(`成功匯入 ${n} 筆時段狀態`);
+          renderAll();
+        } catch (err) {
+          showToast('格式錯誤，請檢查 CSV/JSON');
+        }
+      });
+      document.getElementById('btnExportJson').addEventListener('click', () => {
+        const json = JSON.stringify(state.overrides, null, 2);
+        const ta = document.getElementById('importTextarea');
+        ta.value = json;
+        ta.select();
+        try {
+          if (navigator.clipboard) navigator.clipboard.writeText(json).catch(() => document.execCommand('copy'));
+          else document.execCommand('copy');
+        } catch (e) {}
+        showToast('已複製 JSON 到剪貼簿');
+      });
+      document.getElementById('btnClearAllOv').addEventListener('click', () => {
+        state.overrides = {};
+        savePersisted();
+        document.getElementById('importModal').classList.add('hidden');
+        showToast('已清除全部手動修改');
+        renderAll();
+      });
+    }
+
+    loadPersisted();
+    bindEvents();
+    renderAll();
+    loadLiveExcelJson();
+  </script>
+
+</body>
+</html>
