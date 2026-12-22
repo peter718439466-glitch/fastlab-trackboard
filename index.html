@@ -365,8 +365,8 @@
           </div>
         </div>
                 <div id="vdFieldTabs" class="hidden px-3.5 py-2 bg-white border-b border-slate-100 flex items-center gap-2">
-          <button type="button" id="vdTabMain" onclick="window._vdField='main'; openVenueDetail(window._vdCurrentId);" class="flex-1 py-1.5 rounded-lg text-xs font-bold transition bg-orange-500 text-white">主場 (400m 8線)</button>
-          <button type="button" id="vdTabSub" onclick="window._vdField='sub'; openVenueDetail(window._vdCurrentId);" class="flex-1 py-1.5 rounded-lg text-xs font-bold transition bg-slate-100 text-slate-600">副場 (300m 4線)</button>
+          <button type="button" id="vdTabMain" onclick="window._vdField='main'; renderVenueDetail();" class="flex-1 py-1.5 rounded-lg text-xs font-bold transition bg-orange-500 text-white">主場 (400m 8線)</button>
+          <button type="button" id="vdTabSub" onclick="window._vdField='sub'; renderVenueDetail();" class="flex-1 py-1.5 rounded-lg text-xs font-bold transition bg-slate-100 text-slate-600">副場 (300m 4線)</button>
         </div>
         <div id="vdSlots" class="divide-y divide-slate-100"></div>
       </section>
@@ -1546,7 +1546,21 @@ const VENUE_OFFICIAL_URLS = {"wan-chai": "https://www.lcsd.gov.hk/clpss/tc/webAp
           </div>`;
         }
       }
-      if (_hasSub && window._vdField === 'sub') {
+      const _vid = state.detailVenueId;
+        const _lvObj = (typeof LIVE_SCHEDULES !== 'undefined' && LIVE_SCHEDULES && LIVE_SCHEDULES.venues && LIVE_SCHEDULES.venues[_vid]) || (typeof liveData !== 'undefined' && liveData && liveData.venues && liveData.venues[_vid]) || null;
+        const _hasSub = !!(_lvObj && _lvObj.subDays && Object.keys(_lvObj.subDays).length > 0);
+        const _tabsEl = document.getElementById('vdFieldTabs');
+        if (_tabsEl) {
+          _tabsEl.classList.toggle('hidden', !_hasSub);
+          const _isSub = _hasSub && window._vdField === 'sub';
+          const _tm = document.getElementById('vdTabMain');
+          const _ts = document.getElementById('vdTabSub');
+          if (_tm && _ts) {
+            _tm.className = 'flex-1 py-1.5 rounded-lg text-xs font-bold transition ' + (_isSub ? 'bg-slate-100 text-slate-600' : 'bg-orange-500 text-white');
+            _ts.className = 'flex-1 py-1.5 rounded-lg text-xs font-bold transition ' + (_isSub ? 'bg-orange-500 text-white' : 'bg-slate-100 text-slate-600');
+          }
+        }
+        if (_hasSub && window._vdField === 'sub') {
           const _subDay = _lvObj.subDays[dateObj.iso] || _lvObj.subDays[String(dateObj.iso)] || null;
           const _subSlots = _subDay && Array.isArray(_subDay.openSlots) ? new Set(_subDay.openSlots) : null;
           const _sArr = [];
