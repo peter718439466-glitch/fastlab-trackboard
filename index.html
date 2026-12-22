@@ -134,23 +134,23 @@
           </button>
         </div>
       </div>
-      <div id="monthDayStrip" class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5"></div>
+      <div id="monthDayStrip" class="grid grid-cols-7 gap-1"></div>
     </div>
 
     <!-- Clean 2-Color Legend & Live Count Strip -->
     <div class="bg-white rounded-xl border border-slate-200 px-3.5 py-2.5 shadow-sm flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-4 text-xs font-bold text-slate-800">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] font-bold text-slate-800">
         <span class="inline-flex items-center gap-1.5">
           <span class="w-3.5 h-3.5 rounded-sm cell-open"></span>
-          <span id="legOpen">可使用</span>
+          <span id="legOpen" class="whitespace-nowrap">可使用</span>
         </span>
         <span class="inline-flex items-center gap-1.5">
           <span class="w-3.5 h-3.5 rounded-sm cell-closed"></span>
-          <span id="legClosed">不能使用（關閉 / 不開放）</span>
+          <span id="legClosed" class="whitespace-nowrap">不能使用（關閉 / 不開放）</span>
         </span>
         <span class="inline-flex items-center gap-1.5">
           <span class="w-3.5 h-3.5 rounded-sm cell-unknown"></span>
-          <span id="legUnknown">未公佈 / 待確認</span>
+          <span id="legUnknown" class="whitespace-nowrap">未公佈 / 待確認</span>
         </span>
       </div>
 
@@ -1310,30 +1310,54 @@
       if (!strip) return;
       const cur = DATES[state.dateIdx];
       const zh = state.lang === 'zh';
-      const days = DATES.filter(d => d.monthKey === cur.monthKey);
-      strip.innerHTML = days.map(d => {
-        const active = d.idx === state.dateIdx;
-        const dowTxt = zh ? DOW_ZH[d.dow].replace('週','') : DOW_EN[d.dow].slice(0,2);
-        const cls = active
-          ? 'bg-orange-600 text-white border-orange-600 shadow-sm'
-          : d.isToday
-            ? 'bg-orange-50 text-orange-900 border-orange-400 hover:bg-orange-100'
-            : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
-        return `<button data-date-idx="${d.idx}" class="shrink-0 min-w-[38px] px-1.5 py-1 rounded-lg border text-center transition ${cls}" title="${zh ? d.fullZh : d.fullEn}">
-          <div class="text-[9px] font-semibold opacity-80 leading-none">${d.isToday ? (zh ? '今日' : 'Now') : dowTxt}</div>
-          <div class="text-[11px] font-extrabold leading-tight mt-0.5">${d.dayNum}</div>
-        </button>`;
-      }).join('');
-      strip.querySelectorAll('button').forEach(btn => {
+      const curDate = new Date(cur.year, cur.month - 1, cur.dayNum);
+      const offsetToMon = (curDate.getDay() + 6) % 7;
+      const monDate = new Date(curDate);
+      monDate.setDate(curDate.getDate() - offsetToMon);
+
+      const wkLabels = zh ? ['一','二','三','四','五','六','日'] : ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+      let html = '';
+      for (let i = 0; i < 7; i++) {
+        const dObj = new Date(monDate);
+        dObj.setDate(monDate.getDate() + i);
+        const iso = `${dObj.getFullYear()}-${String(dObj.getMonth()+1).padStart(2,'0')}-${String(dObj.getDate()).padStart(2,'0')}`;
+        const foundIdx = DATES.findIndex(x => x.iso === iso);
+        const isToday = iso === TODAY_ISO;
+        const isActive = foundIdx === state.dateIdx;
+
+        let cls;
+        if (isToday) {
+          cls = isActive
+            ? 'bg-slate-900 text-white border-slate-900 ring-2 ring-orange-400 shadow-sm'
+            : 'bg-slate-900 text-white border-slate-900';
+        } else if (isActive) {
+          cls = 'bg-orange-500 text-white border-orange-500 shadow-sm';
+        } else if (foundIdx >= 0) {
+          cls = 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
+        } else {
+          cls = 'bg-slate-50/50 text-slate-300 border-slate-100 cursor-default';
+        }
+
+        const topLabel = isToday ? (zh ? '今日' : 'Now') : wkLabels[i];
+        if (foundIdx >= 0) {
+          html += `<button data-date-idx="${foundIdx}" class="w-full py-1.5 rounded-lg border text-center transition ${cls}">
+            <div class="text-[9px] font-semibold opacity-85 leading-none">${topLabel}</div>
+            <div class="text-[12px] font-extrabold leading-tight mt-0.5">${dObj.getDate()}</div>
+          </button>`;
+        } else {
+          html += `<div class="w-full py-1.5 rounded-lg border text-center ${cls}">
+            <div class="text-[9px] font-semibold leading-none">${topLabel}</div>
+            <div class="text-[12px] font-extrabold leading-tight mt-0.5">${dObj.getDate()}</div>
+          </div>`;
+        }
+      }
+      strip.innerHTML = html;
+      strip.querySelectorAll('button[data-date-idx]').forEach(btn => {
         btn.addEventListener('click', () => {
           state.dateIdx = Number(btn.dataset.dateIdx);
           renderAll();
         });
       });
-      const activeBtn = strip.querySelector(`[data-date-idx="${state.dateIdx}"]`);
-      if (activeBtn && activeBtn.scrollIntoView) {
-        activeBtn.scrollIntoView({ behavior: 'auto', block: 'nearest', inline: 'center' });
-      }
     }
 
     function renderCalendarModal() {
