@@ -760,7 +760,7 @@
     let LIVE_EXCEL_DATA = null;
     async function loadLiveExcelJson() {
       try {
-        const res = await fetch('./schedules.json', { cache: 'no-store' });
+        const res = await fetch(`./schedules.json?t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) return;
         const data = await res.json();
         if (data && data.venues) {
