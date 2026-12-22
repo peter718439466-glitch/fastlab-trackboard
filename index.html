@@ -1547,7 +1547,7 @@ const VENUE_OFFICIAL_URLS = {"wan-chai": "https://www.lcsd.gov.hk/clpss/tc/webAp
         }
       }
       const _vid = state.detailVenueId;
-        const _lvObj = (typeof LIVE_SCHEDULES !== 'undefined' && LIVE_SCHEDULES && LIVE_SCHEDULES.venues && LIVE_SCHEDULES.venues[_vid]) || (typeof liveData !== 'undefined' && liveData && liveData.venues && liveData.venues[_vid]) || null;
+        const _lvObj = (typeof data !== 'undefined' && data && data.venues && data.venues[_vid]) || null;
         const _hasSub = !!(_lvObj && _lvObj.subDays && Object.keys(_lvObj.subDays).length > 0);
         const _tabsEl = document.getElementById('vdFieldTabs');
         if (_tabsEl) {
