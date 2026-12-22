@@ -163,14 +163,20 @@ def parse_excel_file(content: bytes, url: str, fallback_year: int, fallback_mont
         sheets = pd.read_excel(io.BytesIO(content), sheet_name=None, header=None, dtype=str)
 
     all_days = {}
+    sub_days = {}
     for sname, df in sheets.items():
         df = df.fillna("")
         top_text = " ".join(str(x) for x in df.iloc[:3].values.flatten() if str(x).strip())
-        y, m = extract_month_year(top_text, url) if ("20" in top_text) else (fallback_year, fallback_month)
-        parsed = parse_matrix_excel(df, y, m)
-        if parsed:
+        y, m_ = extract_month_year(top_text, url) if ("20" in top_text) else (fallback_year, fallback_month)
+        parsed = parse_matrix_excel(df, y, m_)
+        if not parsed:
+            continue
+        is_sub = any(k in str(sname) or k in top_text for k in ("副場", "Secondary", "Sub Field"))
+        if is_sub:
+            sub_days.update(parsed)
+        elif not all_days:
             all_days.update(parsed)
-    return all_days
+    return all_days, sub_days
 
 
 def discover_venue_links():
@@ -299,6 +305,7 @@ def main():
         if vid == "wan-chai":
             continue
         days_map = {}
+        sub_days_map = {}
         excel_urls = {}
         seen = set()
         for year, month, url in items:
@@ -308,8 +315,10 @@ def main():
             try:
                 r = requests.get(url, headers=HEADERS, timeout=25)
                 r.raise_for_status()
-                parsed = parse_excel_file(r.content, url, year, month)
+                parsed, sub_parsed = parse_excel_file(r.content, url, year, month)
                 days_map.update(parsed)
+                if sub_parsed:
+                    sub_days_map.update(sub_parsed)
                 excel_urls[f"{year:04d}-{month:02d}"] = url
                 print(f"  OK {vid} ({year}-{month:02d}): {len(parsed)} days")
             except Exception as e:
@@ -317,7 +326,10 @@ def main():
                 output["errors"].setdefault(vid, []).append(err)
                 print(f"  ERR {vid}: {err}")
         total_days += len(days_map)
-        output["venues"][vid] = {"nonPublic": False, "days": days_map, "excelUrls": excel_urls, "detailUrl": detail_pages.get(vid, "")}
+        entry = {"nonPublic": False, "days": days_map, "excelUrls": excel_urls, "detailUrl": detail_pages.get(vid, "")}
+        if sub_days_map:
+            entry["subDays"] = sub_days_map
+        output["venues"][vid] = entry
 
     print(f"Total parsed venue-days: {total_days}")
     with open("schedules.json", "w", encoding="utf-8") as f:
