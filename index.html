@@ -375,6 +375,7 @@
   </div>
 
   <script>
+const VENUE_OFFICIAL_URLS = {"wan-chai": "https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38&did=15", "causeway-bay": "https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38&did=15", "siu-sai-wan": "https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38&did=2", "aberdeen": "https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38&did=11", "kowloon-tsai": "https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38&did=4", "perth-street": "https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38&did=4", "hammer-hill": "https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38&did=16", "kowloon-bay": "https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38&did=6", "sham-shui-po": "https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38&did=9", "sha-tin": "https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38&did=10", "ma-on-shan": "https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38&did=10", "tai-po": "https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38&did=12", "north-district": "https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38&did=7", "kwai-chung": "https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38&did=5", "tsing-yi": "https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38&did=5", "wo-yi-hop": "https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38&did=5", "shing-mun-valley": "https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38&did=13", "tuen-mun-tsk": "https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38&did=14", "siu-lun": "https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38&did=14", "tin-shui-wai": "https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38&did=18", "sai-kung-tsk": "https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38&did=8", "tseung-kwan-o": "https://www.lcsd.gov.hk/clpss/tc/webApp/Facility/Details.do?ftid=38&did=8"};
     const HOURS = [6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22];
 
     // 22 LCSD Sports Grounds (removed: 元朗大球場, 長洲運動場, 粉嶺遊樂場)
@@ -1503,7 +1504,7 @@
         telEl.classList.add('opacity-40', 'pointer-events-none');
       }
       document.getElementById('vdMap').href = `https://www.google.com/maps/dir/?api=1&destination=${v.lat},${v.lng}`;
-      document.getElementById('vdOfficial').href = v.url;
+      document.getElementById('vdOfficial').href = VENUE_OFFICIAL_URLS[v.id] || v.url;
       const exEl = document.getElementById('vdExcel');
       const exTxt = document.getElementById('vdExcelTxt');
       const liveV = LIVE_EXCEL_DATA && LIVE_EXCEL_DATA.venues && LIVE_EXCEL_DATA.venues[v.id];
