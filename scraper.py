@@ -171,7 +171,7 @@ def parse_excel_file(content: bytes, url: str, fallback_year: int, fallback_mont
         parsed = parse_matrix_excel(df, y, m_)
         if not parsed:
             continue
-        is_sub = any(k in str(sname) or k in top_text for k in ("副場", "Secondary", "Sub Field"))
+        is_sub = any(k in str(sname) for k in ("副場", "Secondary", "Sub Field"))
         if is_sub:
             sub_days.update(parsed)
         elif not all_days:

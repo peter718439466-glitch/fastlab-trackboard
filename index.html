@@ -364,6 +364,10 @@
             <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm cell-unknown"></span>未公佈</span>
           </div>
         </div>
+                <div id="vdFieldTabs" class="hidden px-3.5 py-2 bg-white border-b border-slate-100 flex items-center gap-2">
+          <button type="button" id="vdTabMain" onclick="window._vdField='main'; openVenueDetail(window._vdCurrentId);" class="flex-1 py-1.5 rounded-lg text-xs font-bold transition bg-orange-500 text-white">主場 (400m 8線)</button>
+          <button type="button" id="vdTabSub" onclick="window._vdField='sub'; openVenueDetail(window._vdCurrentId);" class="flex-1 py-1.5 rounded-lg text-xs font-bold transition bg-slate-100 text-slate-600">副場 (300m 4線)</button>
+        </div>
         <div id="vdSlots" class="divide-y divide-slate-100"></div>
       </section>
 
@@ -1542,7 +1546,23 @@ const VENUE_OFFICIAL_URLS = {"wan-chai": "https://www.lcsd.gov.hk/clpss/tc/webAp
           </div>`;
         }
       }
-      document.getElementById('vdSlots').innerHTML = rowsHtml;
+      if (_hasSub && window._vdField === 'sub') {
+          const _subDay = _lvObj.subDays[dateObj.iso] || _lvObj.subDays[String(dateObj.iso)] || null;
+          const _subSlots = _subDay && Array.isArray(_subDay.openSlots) ? new Set(_subDay.openSlots) : null;
+          const _sArr = [];
+          for (let h = 6; h <= 22; h++) { _sArr.push(h); _sArr.push(h + 0.5); }
+          rowsHtml = _sArr.map(s => {
+            const hh = Math.floor(s), mm = s % 1 ? '30' : '00';
+            const nh = s % 1 ? hh + 1 : hh, nm = s % 1 ? '00' : '30';
+            const lbl = `${String(hh).padStart(2,'0')}:${mm}-${String(nh).padStart(2,'0')}:${nm}`;
+            const st = !_subSlots ? 'unknown' : (_subSlots.has(s) ? 'open' : 'closed');
+            const bar = st === 'open' ? 'cell-open' : (st === 'closed' ? 'cell-closed' : 'cell-unknown');
+            const badge = st === 'open' ? 'bg-orange-100 text-orange-700' : (st === 'closed' ? 'bg-slate-700 text-white' : 'bg-slate-200 text-slate-600');
+            const txt = st === 'open' ? '可使用' : (st === 'closed' ? '不能使用' : '未公佈');
+            return `<div class="px-3.5 py-2 flex items-center gap-3"><span class="w-24 text-xs font-mono font-bold text-slate-700 shrink-0">${lbl}</span><div class="flex-1 h-4 rounded-md ${bar}"></div><span class="px-2 py-0.5 rounded text-[11px] font-bold shrink-0 ${badge}">${txt}</span></div>`;
+          }).join('');
+        }
+        document.getElementById('vdSlots').innerHTML = rowsHtml;
 
       const badge = document.getElementById('vdBadge');
       const sumEl = document.getElementById('vdSummary');
