@@ -38,6 +38,12 @@
     }
     .expand-anim { animation: expandDown 0.16s ease-out; }
   </style>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="apple-touch-icon" href="./fastlab_logo.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FastLab 場表" />
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -123,15 +129,12 @@
           <span id="monthBannerBadge" class="px-2 py-0.5 rounded-md bg-orange-50 border border-orange-200 text-[11px] font-bold text-orange-800">
             今個月：12月
           </span>
-          <select id="monthSelect" aria-label="選擇月份" class="px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800 focus:outline-none focus:border-orange-500">
-            <option value="2026-12">2026年12月（今個月）</option>
-            <option value="2027-01">2027年1月</option>
-          </select>
+          <select id="monthSelect" aria-label="選擇月份" class="px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800 focus:outline-none focus:border-orange-500"></select>
         </div>
         <div class="flex items-center gap-2">
           <span id="selectedDateSummary" class="text-[11px] font-semibold text-slate-500">2026年12月22日（週二）</span>
           <button id="btnJumpToday" class="hidden px-2 py-0.5 rounded-md bg-slate-900 text-white text-[10px] font-bold hover:bg-slate-700 transition">
-            返今日 12/22
+            返今日 ${TODAY_SHORT}
           </button>
         </div>
       </div>
@@ -264,7 +267,7 @@
 
       <div class="px-3.5 pb-3.5 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
         <button id="calBtnToday" class="px-3 py-1.5 rounded-lg bg-orange-50 border border-orange-200 text-orange-800 text-[11px] font-bold hover:bg-orange-100 transition">
-          返今日 12/22
+          返今日 ${TODAY_SHORT}
         </button>
         <button id="calBtnClose" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold hover:bg-slate-200 transition">
           關閉
@@ -634,11 +637,19 @@
       }
     ];
 
-    // Anchor date 2026-12-22 (Dec 2026 is current month)
-    const TODAY_ISO = '2026-12-22';
+    // Dynamic real Hong Kong time (UTC+8) today & rolling 2 months (this month + next month)
+    const __hkParts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Hong_Kong', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+    const __hkY = Number(__hkParts.find(p => p.type === 'year').value);
+    const __hkM = Number(__hkParts.find(p => p.type === 'month').value);
+    const __hkD = Number(__hkParts.find(p => p.type === 'day').value);
+    const TODAY_ISO = `${__hkY}-${String(__hkM).padStart(2,'0')}-${String(__hkD).padStart(2,'0')}`;
+    const TODAY_SHORT = `${__hkM}/${__hkD}`;
+    const __nextY = __hkM === 12 ? __hkY + 1 : __hkY;
+    const __nextM = __hkM === 12 ? 1 : __hkM + 1;
+    const __MON_EN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
     const MONTHS = [
-      { key: '2026-12', year: 2026, month: 12, labelZh: '2026年12月（今個月）', labelEn: 'Dec 2026 (This Month)', isCurrent: true },
-      { key: '2027-01', year: 2027, month: 1, labelZh: '2027年1月', labelEn: 'Jan 2027', isCurrent: false }
+      { key: `${__hkY}-${String(__hkM).padStart(2,'0')}`, year: __hkY, month: __hkM, labelZh: `${__hkY}年${__hkM}月（今個月）`, labelEn: `${__MON_EN[__hkM-1]} ${__hkY} (This Month)`, isCurrent: true },
+      { key: `${__nextY}-${String(__nextM).padStart(2,'0')}`, year: __nextY, month: __nextM, labelZh: `${__nextY}年${__nextM}月`, labelEn: `${__MON_EN[__nextM-1]} ${__nextY}`, isCurrent: false }
     ];
     const DOW_ZH = ['週日','週一','週二','週三','週四','週五','週六'];
     const DOW_EN = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -1005,6 +1016,9 @@
       document.getElementById('btn400mOnly').textContent = zh ? '標準 400m' : 'Standard 400m';
       const monthSel = document.getElementById('monthSelect');
       if (monthSel) {
+        if (monthSel.options.length !== MONTHS.length) {
+          monthSel.innerHTML = MONTHS.map(mm => `<option value="${mm.key}">${zh ? mm.labelZh : mm.labelEn}</option>`).join('');
+        }
         monthSel.value = dateObj.monthKey;
         Array.from(monthSel.options).forEach(opt => {
           const mm = MONTHS.find(x => x.key === opt.value);
@@ -1012,12 +1026,12 @@
         });
       }
       const mBadge = document.getElementById('monthBannerBadge');
-      if (mBadge) mBadge.textContent = zh ? '今個月：12月' : 'This Month: Dec';
+      if (mBadge) mBadge.textContent = zh ? `今個月：${__hkM}月` : `This Month: ${__MON_EN[__hkM-1]}`;
       const dSum = document.getElementById('selectedDateSummary');
       if (dSum) dSum.textContent = zh ? dateObj.fullZh : dateObj.fullEn;
       const jToday = document.getElementById('btnJumpToday');
       if (jToday) {
-        jToday.textContent = zh ? '返今日 12/22' : 'Today 12/22';
+        jToday.textContent = zh ? `返今日 ${TODAY_SHORT}` : `Today ${TODAY_SHORT}`;
         jToday.classList.toggle('hidden', dateObj.isToday);
       }
       document.getElementById('searchInput').placeholder = zh ? '搜尋場地或地區...' : 'Search track...';
@@ -1393,7 +1407,7 @@
       }
       document.getElementById('calPrevMonth').disabled = state.calMonthIdx <= 0;
       document.getElementById('calNextMonth').disabled = state.calMonthIdx >= MONTHS.length - 1;
-      document.getElementById('calBtnToday').textContent = zh ? '返今日 12/22' : 'Today 12/22';
+      document.getElementById('calBtnToday').textContent = zh ? `返今日 ${TODAY_SHORT}` : `Today ${TODAY_SHORT}`;
       document.getElementById('calBtnClose').textContent = zh ? '關閉' : 'Close';
 
       const wds = zh ? ['日','一','二','三','四','五','六'] : ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -1658,7 +1672,7 @@
       if (monthSelect) {
         monthSelect.addEventListener('change', e => {
           const key = e.target.value;
-          const targetIdx = key === '2026-12'
+          const targetIdx = key === MONTHS[0].key
             ? TODAY_IDX
             : DATES.findIndex(d => d.monthKey === key);
           if (targetIdx >= 0) {
