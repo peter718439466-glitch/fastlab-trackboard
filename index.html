@@ -318,7 +318,7 @@
         <div class="mt-2.5 flex items-center justify-center">
           <div class="inline-flex items-center bg-slate-800 border border-slate-700 rounded-xl p-1 gap-1">
             <button id="vdPrevDay" class="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-slate-700 text-slate-200 font-bold">‹</button>
-            <span id="vdDateTxt" class="px-3 text-xs font-bold text-white whitespace-nowrap"></span>
+            <button id="vdDateBtn" class="px-3 py-1 rounded-lg hover:bg-slate-700 text-xs font-bold text-white whitespace-nowrap inline-flex items-center gap-1.5 transition" title="點擊開啟月曆"><span class="text-orange-400">📅</span><span id="vdDateTxt"></span></button>
             <button id="vdNextDay" class="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-slate-700 text-slate-200 font-bold">›</button>
           </div>
         </div>
@@ -977,6 +977,7 @@
           });
         });
       }
+      if (state.detailVenueId) renderVenueDetail();
       if (window.lucide) lucide.createIcons();
     }
 
@@ -1534,6 +1535,7 @@
         renderVenueDetail();
         renderRows();
       });
+      document.getElementById('vdDateBtn').addEventListener('click', openCalendarModal);
       document.getElementById('vdPrevDay').addEventListener('click', () => {
         if (state.dateIdx > 0) { state.dateIdx--; renderAll(); renderVenueDetail(); }
       });
