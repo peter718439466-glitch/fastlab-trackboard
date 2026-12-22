@@ -72,11 +72,19 @@ def parse_matrix_excel(df: pd.DataFrame, year: int, month: int) -> dict:
         for c_idx, val in enumerate(row_vals):
             if not val:
                 continue
-            m = re.match(r"^(\d{1,2})(?:\s|$|週|星期|日|Mon|Tue|Wed|Thu|Fri|Sat|Sun)", val, re.I)
-            if m:
-                d = int(m.group(1))
-                if 1 <= d <= 31 and d not in cand.values():
-                    cand[c_idx] = d
+            d = None
+            m_iso = re.match(r"^20\d{2}[-/](\d{1,2})[-/](\d{1,2})", val)
+            if m_iso:
+                d = int(m_iso.group(2))
+            elif re.match(r"^4\d{4}(?:\.0+)?$", val):
+                from datetime import datetime as _dt, timedelta as _td
+                d = (_dt(1899, 12, 30) + _td(days=int(float(val)))).day
+            else:
+                m = re.match(r"^(\d{1,2})(?:\s|$|週|星期|日|Mon|Tue|Wed|Thu|Fri|Sat|Sun)", val, re.I)
+                if m:
+                    d = int(m.group(1))
+            if d is not None and 1 <= d <= 31 and d not in cand.values():
+                cand[c_idx] = d
         if len(cand) >= 15:
             header_row_idx = r_idx
             day_cols = cand
@@ -109,8 +117,8 @@ def parse_matrix_excel(df: pd.DataFrame, year: int, month: int) -> dict:
             code = row[c_idx].upper().strip()
             # Take primary single letter if present
             letter = code[0] if code else ""
-            is_open = letter in ("A", "L") or ("緩步跑" in code) or ("外" in code)
-            is_blocked = letter in ("B", "M") or ("團體" in code) or ("關閉" in code) or ("維修" in code)
+            is_open = letter in ("A", "L", "T", "F", "R") or ("緩步跑" in code) or ("外" in code)
+            is_blocked = letter in ("B", "M", "S") or ("團體" in code) or ("關閉" in code) or ("維修" in code)
 
             for h in HOURS:
                 b_start, b_end = h * 60, (h + 1) * 60
