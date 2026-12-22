@@ -196,6 +196,10 @@
       <div id="closureCompactList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]"></div>
     </section>
 
+    <div id="lastUpdatedFooter" class="px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 shadow-sm text-center text-[11px] font-semibold text-slate-500">
+      ⚪ 正在讀取最新康文署 Excel 更新時間...
+    </div>
+
   </main>
 
   <footer class="border-t border-slate-200 bg-white mt-auto">
@@ -675,9 +679,17 @@
           if (tip && data.updatedAt) {
             tip.innerHTML = `已自動同步康文署官方 <b>Excel 緩步跑時間表</b>（更新時間：${data.updatedAt}）。<b>綠格可使用 / 深灰格不能使用</b>；點任何一行可睇附近最近 3 個開放場地。`;
           }
+          const ft = document.getElementById('lastUpdatedFooter');
+          if (ft) {
+            const ts = data.updatedAt || data.updated_at || '未知時間';
+            ft.innerHTML = `<span class="text-emerald-700 font-bold">● 已同步康文署官方 Excel</span> ｜ 最後更新：<b>${ts}</b>`;
+          }
           renderAll();
         }
-      } catch (e) { /* standalone preview fallback */ }
+      } catch (e) {
+        const ft = document.getElementById('lastUpdatedFooter');
+        if (ft) ft.textContent = '⚪ 未讀取到 schedules.json（顯示預設核對數據）';
+      }
     }
 
     function getStatus(v, dateObj, hour) {
