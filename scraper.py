@@ -240,7 +240,46 @@ def discover_venue_links():
             scan_soup_for_excel(BeautifulSoup(r_sl.text, "html.parser"), vid_hint="siu-lun")
         except Exception as e:
             print(f"  WARN siu-lun fallback: {e}")
-    return links_by_venue, detail_pages
+    # Exact verified LCSD Excel codes per venue (eliminates cross-venue mismatches)
+    LCSD_EXCEL_CODES = {
+        "causeway-bay": "907",
+        "siu-sai-wan": "488",
+        "aberdeen": "547",
+        "kowloon-tsai": "48",
+        "perth-street": "63",
+        "hammer-hill": "723",
+        "kowloon-bay": "962",
+        "sham-shui-po": "683",
+        "sha-tin": "428",
+        "ma-on-shan": "413",
+        "tai-po": "97",
+        "north-district": "309",
+        "kwai-chung": "790",
+        "tsing-yi": "845",
+        "wo-yi-hop": "851",
+        "shing-mun-valley": "618",
+        "tuen-mun-tsk": "263",
+        "siu-lun": "238",
+        "tin-shui-wai": "197",
+        "sai-kung-tsk": "375",
+        "tseung-kwan-o": "1060",
+    }
+    now_hkt = datetime.now(HKT)
+    y1, m1 = now_hkt.year, now_hkt.month
+    y2, m2 = (y1 + 1, 1) if m1 == 12 else (y1, m1 + 1)
+    target_months = [(y1, m1), (y2, m2)]
+    base = "https://www.lcsd.gov.hk/file_upload_clpss/leisure_facilities/lsb/jogging"
+    exact_links = {vid: [] for vid in VENUE_NAME_TO_ID.values()}
+    for vid, code in LCSD_EXCEL_CODES.items():
+        for yy, mm in target_months:
+            u = f"{base}/{code}_{yy:04d}{mm:02d}.xlsx"
+            try:
+                hr = requests.head(u, headers=HEADERS, timeout=10, allow_redirects=True)
+                if hr.status_code == 200:
+                    exact_links[vid].append((yy, mm, u))
+            except Exception:
+                pass
+    return exact_links, detail_pages
 
 
 def main():
