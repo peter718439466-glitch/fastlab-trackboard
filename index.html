@@ -174,12 +174,12 @@
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
       <div class="overflow-x-auto no-scrollbar">
         <div class="min-w-[660px]">
-          <div class="flex items-center bg-slate-50 border-b border-slate-200 px-3 py-2">
-            <div class="sticky left-0 z-20 bg-slate-50 w-[138px] sm:w-[220px] shrink-0 text-[11px] font-extrabold text-slate-500 uppercase tracking-wide pr-2 py-0.5 flex items-center justify-between border-r border-slate-200">
+          <div class="flex items-center bg-slate-50 border-b border-slate-200 pr-3">
+            <div class="sticky left-0 z-20 bg-slate-50 w-[150px] sm:w-[232px] shrink-0 text-[11px] font-extrabold text-slate-500 uppercase tracking-wide pl-3 pr-2 py-2 flex items-center justify-between border-r border-slate-200">
               <span id="colVenueLabel">運動場（地區）</span>
               <span id="colStatusLabel">19:00</span>
             </div>
-            <div class="flex-1 grid gap-[2px]" id="hourAxis" style="grid-template-columns: repeat(17, minmax(0, 1fr));"></div>
+            <div class="flex-1 grid gap-[2px] pl-2 py-1.5" id="hourAxis" style="grid-template-columns: repeat(17, minmax(0, 1fr));"></div>
           </div>
 
           <div id="timelineRows" class="divide-y divide-slate-100"></div>
@@ -1104,8 +1104,8 @@
         }
 
         return `<div id="row-${v.id}" class="scroll-mt-32">
-          <div class="flex items-center px-3 py-2 hover:bg-slate-50 transition ${isExp ? 'bg-slate-50' : ''}">
-            <button data-toggle-row="${v.id}" class="sticky left-0 z-10 w-[138px] sm:w-[220px] shrink-0 pr-2 py-1 flex items-center justify-between gap-1 text-left border-r border-slate-100 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.06)] ${isExp ? 'bg-slate-50' : 'bg-white'}">
+          <div class="flex items-center pr-3 hover:bg-slate-50 transition ${isExp ? 'bg-slate-50' : 'bg-white'}">
+            <button data-toggle-row="${v.id}" class="sticky left-0 z-10 w-[150px] sm:w-[232px] shrink-0 pl-3 pr-2 py-2 flex items-center justify-between gap-1 text-left border-r border-slate-200/80 shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)] ${isExp ? 'bg-slate-50' : 'bg-white'}">
               <div class="min-w-0">
                 <div class="text-xs font-extrabold text-slate-900 truncate flex items-center gap-1">
                   ${isFav ? '<span class="text-amber-500 text-[11px]">★</span>' : ''}
@@ -1115,7 +1115,7 @@
               </div>
               <span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${chipCls}">${chipTxt}</span>
             </button>
-            <div class="flex-1 grid gap-[2px]" style="grid-template-columns: repeat(17, minmax(0, 1fr));">
+            <div class="flex-1 grid gap-[2px] pl-2 py-1.5" style="grid-template-columns: repeat(17, minmax(0, 1fr));">
               ${bars}
             </div>
           </div>
