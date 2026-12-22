@@ -19,7 +19,7 @@
 
     /* Simplified 2-Color System */
     .cell-open   { background-color: #10b981; } /* 綠色：可使用 */
-    .cell-range  { box-shadow: inset 0 0 0 2px #0284c7, 0 0 0 1px #bae6fd; z-index: 2; position: relative; }
+    .cell-range  { box-shadow: inset 0 0 0 2px #0284c7, 0 0 0 1px #bae6fd; z-index: 1; position: relative; }
     .cell-closed { background-color: #334155; } /* 深灰色：不能使用 */
 
     .cell-selected {
@@ -175,9 +175,9 @@
       <div class="overflow-x-auto no-scrollbar">
         <div class="min-w-[660px]">
           <div class="flex items-center bg-slate-50 border-b border-slate-200 pr-3">
-            <div class="sticky left-0 z-20 bg-slate-50 w-[150px] sm:w-[232px] shrink-0 text-[11px] font-extrabold text-slate-500 uppercase tracking-wide pl-3 pr-2 py-2 flex items-center justify-between border-r border-slate-200">
-              <span id="colVenueLabel">運動場（地區）</span>
-              <span id="colStatusLabel">19:00</span>
+            <div class="sticky left-0 z-30 bg-slate-50 w-[150px] sm:w-[232px] shrink-0 text-[11px] font-extrabold text-slate-500 uppercase tracking-wide pl-3 pr-2 py-2 flex items-center justify-between gap-1 border-r border-slate-200 overflow-hidden shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)]">
+              <span id="colVenueLabel" class="truncate whitespace-nowrap">運動場（地區）</span>
+              <span id="colStatusLabel" class="hidden sm:inline shrink-0 text-slate-700">19:00</span>
             </div>
             <div class="flex-1 grid gap-[2px] pl-2 py-1.5" id="hourAxis" style="grid-template-columns: repeat(17, minmax(0, 1fr));"></div>
           </div>
@@ -923,7 +923,7 @@
       document.getElementById('searchInput').placeholder = zh ? '搜尋場地或地區...' : 'Search track...';
       document.getElementById('legOpen').textContent = zh ? '可使用' : 'Open';
       document.getElementById('legClosed').textContent = zh ? '不能使用（關閉 / 不開放）' : 'Unavailable (Closed / No Public)';
-      document.getElementById('colVenueLabel').textContent = zh ? '運動場（地區）' : 'Track (District)';
+      document.getElementById('colVenueLabel').textContent = zh ? (window.innerWidth < 640 ? '運動場' : '運動場（地區）') : 'Track';
       document.getElementById('colStatusLabel').textContent = `${String(state.focusHour).padStart(2,'0')}:00`;
       const activeR = getActiveRange();
       if (activeR) {
@@ -1105,7 +1105,7 @@
 
         return `<div id="row-${v.id}" class="scroll-mt-32">
           <div class="flex items-center pr-3 hover:bg-slate-50 transition ${isExp ? 'bg-slate-50' : 'bg-white'}">
-            <button data-toggle-row="${v.id}" class="sticky left-0 z-10 w-[150px] sm:w-[232px] shrink-0 pl-3 pr-2 py-2 flex items-center justify-between gap-1 text-left border-r border-slate-200/80 shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)] ${isExp ? 'bg-slate-50' : 'bg-white'}">
+            <button data-toggle-row="${v.id}" class="sticky left-0 z-20 w-[150px] sm:w-[232px] shrink-0 pl-3 pr-2 py-2 flex items-center justify-between gap-1 text-left border-r border-slate-200/80 shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)] ${isExp ? 'bg-slate-50' : 'bg-white'}">
               <div class="min-w-0">
                 <div class="text-xs font-extrabold text-slate-900 truncate flex items-center gap-1">
                   ${isFav ? '<span class="text-amber-500 text-[11px]">★</span>' : ''}
