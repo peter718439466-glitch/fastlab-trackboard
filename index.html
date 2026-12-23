@@ -1965,6 +1965,7 @@ const VENUE_OFFICIAL_URLS = {"wan-chai": "https://www.lcsd.gov.hk/clpss/tc/webAp
     if (m > 12) { m = 1; y++; }
     window._vdMonthCursor.y = y;
     window._vdMonthCursor.m = m;
+    window._vdScrollTopOnRender = true;
     renderVdMonthGrid();
   }
   function jumpToVdDay(iso) {
@@ -2062,6 +2063,7 @@ const VENUE_OFFICIAL_URLS = {"wan-chai": "https://www.lcsd.gov.hk/clpss/tc/webAp
       </button>`;
     }
     document.getElementById('vdMonthGrid').innerHTML = html;
+    if (window._vdScrollTopOnRender) { window._vdScrollTopOnRender = false; const _g = document.getElementById('vdMonthGrid'); if (_g) { _g.scrollTop = 0; requestAnimationFrame(() => { _g.scrollTop = 0; }); } }
     setTimeout(() => {
       const tRow = document.getElementById('vdMonthTodayRow');
       if (tRow) tRow.scrollIntoView({ block: 'center', behavior: 'smooth' });
