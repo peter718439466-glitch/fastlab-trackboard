@@ -1961,7 +1961,16 @@ const VENUE_OFFICIAL_URLS = {"wan-chai": "https://www.lcsd.gov.hk/clpss/tc/webAp
     const vid = (typeof state !== 'undefined' && state.detailVenueId) || window._vdCurrentId;
     if (!vid) return;
     const baseIso = (typeof state !== 'undefined' && state.selectedDate) || new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Hong_Kong' }).format(new Date());
-    const [yy, mm] = baseIso.split('-').map(Number);
+    let _syncIso = baseIso;
+    const _vdPage = document.getElementById('venueDetailPage');
+    const _vdDm = _vdPage && (_vdPage.innerText || '').match(/(\d{4})年(\d{1,2})月(\d{1,2})日/);
+    if (_vdDm) {
+      _syncIso = `${_vdDm[1]}-${String(_vdDm[2]).padStart(2,'0')}-${String(_vdDm[3]).padStart(2,'0')}`;
+    } else if (typeof DATES !== 'undefined' && typeof state !== 'undefined') {
+      const _d = DATES[state.dateIdx] || DATES[state.selectedIdx];
+      if (_d && _d.iso) _syncIso = _d.iso;
+    }
+    const [yy, mm] = _syncIso.split('-').map(Number);
     window._vdMonthCursor = { y: yy, m: mm, vid };
     document.getElementById('vdMonthModal').classList.remove('hidden');
     _ensureLiveForMonth(() => renderVdMonthGrid());
