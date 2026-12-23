@@ -1880,10 +1880,8 @@ const VENUE_OFFICIAL_URLS = {"wan-chai": "https://www.lcsd.gov.hk/clpss/tc/webAp
       </div>
       <button type="button" onclick="shiftVdMonth(1)" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-lg font-bold flex items-center justify-center">›</button>
     </div>
-    <div class="grid grid-cols-7 text-center text-[11px] font-bold text-slate-400 py-2 border-b border-slate-100 bg-slate-50">
-      <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
-    </div>
-    <div id="vdMonthGrid" class="p-2.5 grid grid-cols-7 gap-1.5 overflow-y-auto"></div>
+
+    <div id="vdMonthGrid" class="p-2.5 flex flex-col gap-2 overflow-y-auto divide-y divide-slate-100"></div>
     <div class="px-3.5 py-2.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
       <div class="flex items-center gap-2">
         <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-orange-500"></span>有開放</span>
@@ -1936,6 +1934,27 @@ const VENUE_OFFICIAL_URLS = {"wan-chai": "https://www.lcsd.gov.hk/clpss/tc/webAp
       if (typeof renderVenueDetail === 'function') renderVenueDetail();
     }
   }
+  function _fmtSlotTime(s) {
+    const h = Math.floor(s), m = s % 1 ? '30' : '00';
+    return `${String(h).padStart(2,'0')}:${m}`;
+  }
+  function _compressRanges(slots) {
+    if (!slots || !slots.length) return [];
+    const sorted = [...slots].sort((a,b) => a - b);
+    const out = [];
+    let start = sorted[0], prev = sorted[0];
+    for (let i = 1; i < sorted.length; i++) {
+      if (Math.abs(sorted[i] - (prev + 0.5)) < 0.01) {
+        prev = sorted[i];
+      } else {
+        out.push(`${_fmtSlotTime(start)}–${_fmtSlotTime(prev + 0.5)}`);
+        start = sorted[i];
+        prev = sorted[i];
+      }
+    }
+    out.push(`${_fmtSlotTime(start)}–${_fmtSlotTime(prev + 0.5)}`);
+    return out;
+  }
   function renderVdMonthGrid() {
     const cur = window._vdMonthCursor;
     if (!cur) return;
@@ -1946,38 +1965,52 @@ const VENUE_OFFICIAL_URLS = {"wan-chai": "https://www.lcsd.gov.hk/clpss/tc/webAp
     const vObj = (typeof VENUES !== 'undefined' && VENUES.find(x => x.id === vid)) || null;
     const vName = vObj ? vObj.nameZh : vid;
     document.getElementById('vdMonthTitle').textContent = `${vName} · ${y}年${m}月`;
-    document.getElementById('vdMonthSub').textContent = isSub ? '副場 (300m 4線) · 撳日期查看詳情' : '主場全月開放概覽 · 撳日期查看詳情';
+    document.getElementById('vdMonthSub').textContent = isSub ? '副場 (300m 4線) · 全月時段清單' : '主場全月開放 / 關閉時段清單';
 
-    const firstDow = new Date(y, m - 1, 1).getDay();
     const totalDays = new Date(y, m, 0).getDate();
     const todayIso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Hong_Kong' }).format(new Date());
+    const dowNames = ['日','一','二','三','四','五','六'];
+    const allSlots = [];
+    for (let h = 6; h <= 22; h++) { allSlots.push(h); allSlots.push(h + 0.5); }
+
     let html = '';
-    for (let i = 0; i < firstDow; i++) html += '<div></div>';
     for (let d = 1; d <= totalDays; d++) {
       const iso = `${String(y).padStart(4,'0')}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const dow = dowNames[new Date(y, m - 1, d).getDay()];
+      const isToday = iso === todayIso;
       const rec = daysMap[iso];
       const hasRec = !!rec;
-      const openCnt = hasRec && Array.isArray(rec.openSlots) ? rec.openSlots.length : 0;
-      const pct = Math.min(100, Math.round((openCnt / 34) * 100));
-      const isToday = iso === todayIso;
-      const ring = isToday ? 'ring-2 ring-slate-900' : 'border border-slate-200';
-      let bg = 'bg-slate-100 text-slate-400', label = '未出', bar = 'bg-slate-300';
-      if (hasRec && openCnt > 0) {
-        bg = 'bg-orange-50 text-slate-900';
-        label = `${openCnt}格`;
-        bar = 'bg-orange-500';
-      } else if (hasRec && openCnt === 0) {
-        bg = 'bg-slate-700 text-white';
-        label = '關閉';
-        bar = 'bg-slate-500';
-      }
-      html += `<button type="button" onclick="jumpToVdDay('${iso}')" class="rounded-xl p-1.5 text-center ${bg} ${ring} active:scale-95 transition">
-        <div class="text-xs font-extrabold leading-tight">${d}</div>
-        <div class="w-full h-1.5 bg-black/10 rounded-full overflow-hidden my-1"><div class="h-full ${bar}" style="width:${hasRec ? Math.max(openCnt?12:100, pct) : 100}%"></div></div>
-        <div class="text-[9px] font-bold leading-none opacity-85">${label}</div>
+      const openSet = new Set(hasRec && Array.isArray(rec.openSlots) ? rec.openSlots : []);
+      const openArr = allSlots.filter(s => openSet.has(s));
+      const closedArr = allSlots.filter(s => !openSet.has(s));
+      const openText = hasRec ? (openArr.length ? _compressRanges(openArr).join('、') : '全日關閉') : '官方尚未公佈';
+      const closedText = hasRec ? (closedArr.length ? _compressRanges(closedArr).join('、') : '全日開放') : '';
+      const barHtml = allSlots.map(s => {
+        const cls = !hasRec ? 'bg-slate-300' : (openSet.has(s) ? 'bg-orange-500' : 'bg-slate-700');
+        return `<span class="flex-1 h-2 ${cls}"></span>`;
+      }).join('');
+      const wrapCls = isToday ? 'bg-orange-50/70 ring-2 ring-orange-500 rounded-xl p-2.5' : 'pt-2.5 pb-1 px-1';
+      html += `<button type="button" ${isToday ? 'id="vdMonthTodayRow"' : ''} onclick="jumpToVdDay('${iso}')" class="w-full text-left active:bg-slate-50 transition ${wrapCls}">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs font-extrabold text-slate-900">${m}/${d} (${dow})</span>
+            ${isToday ? '<span class="px-1.5 py-0.5 rounded bg-slate-900 text-white text-[9px] font-bold">今日</span>' : ''}
+          </div>
+          <span class="text-[10px] font-bold ${!hasRec ? 'text-slate-400' : (openArr.length ? 'text-orange-600' : 'text-slate-600')}">${!hasRec ? '未公佈' : `可用 ${openArr.length} / 34 格`}</span>
+        </div>
+        <div class="w-full flex rounded overflow-hidden gap-[1px] bg-white mb-1.5">${barHtml}</div>
+        <div class="flex justify-between text-[8px] font-mono text-slate-400 mb-1"><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span></div>
+        <div class="text-[11px] leading-snug">
+          <div class="text-orange-700 font-semibold"><span class="inline-block w-2 h-2 rounded-sm bg-orange-500 mr-1 align-middle"></span>可用：${openText}</div>
+          ${hasRec ? `<div class="text-slate-700 font-medium mt-0.5"><span class="inline-block w-2 h-2 rounded-sm bg-slate-700 mr-1 align-middle"></span>不可：${closedText}</div>` : ''}
+        </div>
       </button>`;
     }
     document.getElementById('vdMonthGrid').innerHTML = html;
+    setTimeout(() => {
+      const tRow = document.getElementById('vdMonthTodayRow');
+      if (tRow) tRow.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }, 60);
   }
 </script>
 
