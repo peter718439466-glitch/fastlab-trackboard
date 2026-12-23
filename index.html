@@ -2330,7 +2330,43 @@ const VENUE_OFFICIAL_URLS = {"wan-chai": "https://www.lcsd.gov.hk/clpss/tc/webAp
     });
   }
 
+  
+  function bindMonthCardTaps() {
+    const modal = document.getElementById('vdMonthModal');
+    const grid = document.getElementById('vdMonthGrid');
+    if (!modal || !grid) return;
+    const headerText = (modal.querySelector('#vdMonthTitle')?.textContent || modal.innerText || '');
+    const ym = headerText.match(/(\d{4})年(\d{1,2})月/);
+    if (!ym) return;
+    const y = ym[1], mo = pad(ym[2]);
+
+    Array.from(grid.children).forEach(card => {
+      const dm = (card.textContent || '').match(/(\d{1,2})\/(\d{1,2})\s*\([一二三四五六日]\)/);
+      if (!dm) return;
+      const iso = `${y}-${mo}-${pad(dm[2])}`;
+      if (card.dataset.jumpIso === iso) return;
+      card.dataset.jumpIso = iso;
+      card.style.cursor = 'pointer';
+      card.addEventListener('click', () => {
+        if (typeof window.jumpToVdDay === 'function') {
+          window.jumpToVdDay(iso);
+        } else {
+          const closeBtn = modal.querySelector('#vdMonthClose, button');
+          if (modal.classList) modal.classList.add('hidden');
+          modal.style.display = 'none';
+          const dateEl = document.getElementById('datePicker') || document.querySelector('input[type="date"]');
+          if (dateEl) {
+            dateEl.value = iso;
+            dateEl.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+          if (typeof window.renderVenueDetail === 'function') window.renderVenueDetail();
+        }
+      });
+    });
+  }
+
   function runAll() {
+    bindMonthCardTaps();
     fixSmallBadges();
     if (painting) return;
     painting = true;
