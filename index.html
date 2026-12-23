@@ -1968,9 +1968,9 @@ const VENUE_OFFICIAL_URLS = {"wan-chai": "https://www.lcsd.gov.hk/clpss/tc/webAp
     renderVdMonthGrid();
   }
   function jumpToVdDay(iso) {
-  if (typeof closeVdMonthModal === 'function') closeVdMonthModal();
-  if (typeof state !== 'undefined') {
-    state.selectedDate = iso;
+    closeVdMonthModal();
+    if (typeof state !== 'undefined') {
+      state.selectedDate = iso;
     if (typeof DATES !== 'undefined') {
       const di = DATES.findIndex(d => d.iso === iso);
       if (di !== -1) {
@@ -1982,16 +1982,448 @@ const VENUE_OFFICIAL_URLS = {"wan-chai": "https://www.lcsd.gov.hk/clpss/tc/webAp
       const mi = MONTHS.findIndex(m => iso.startsWith(m.key));
       if (mi !== -1) state.calMonthIdx = mi;
     }
-    if (typeof renderAll === 'function') renderAll();
-    if (typeof renderVenueDetail === 'function') renderVenueDetail();
+      if (typeof renderAll === 'function') renderAll();
+      if (typeof renderVenueDetail === 'function') renderVenueDetail();
+    }
   }
-  const page = document.getElementById('venueDetailPage');
-  if (page) {
-    page.classList.remove('hidden');
-    page.classList.add('vd-open');
+  function _fmtSlotTime(s) {
+    const h = Math.floor(s), m = s % 1 ? '30' : '00';
+    return `${String(h).padStart(2,'0')}:${m}`;
   }
-  const slots = document.getElementById('vdSlots');
-  if (slots) slots.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  function _compressRanges(slots) {
+    if (!slots || !slots.length) return [];
+    const sorted = [...slots].sort((a,b) => a - b);
+    const out = [];
+    let start = sorted[0], prev = sorted[0];
+    for (let i = 1; i < sorted.length; i++) {
+      if (Math.abs(sorted[i] - (prev + 0.5)) < 0.01) {
+        prev = sorted[i];
+      } else {
+        out.push(`${_fmtSlotTime(start)}–${_fmtSlotTime(prev + 0.5)}`);
+        start = sorted[i];
+        prev = sorted[i];
+      }
+    }
+    out.push(`${_fmtSlotTime(start)}–${_fmtSlotTime(prev + 0.5)}`);
+    return out;
+  }
+  function renderVdMonthGrid() {
+    const cur = window._vdMonthCursor;
+    if (!cur) return;
+    const { y, m, vid } = cur;
+    const live = window._FASTLAB_LIVE && window._FASTLAB_LIVE.venues && window._FASTLAB_LIVE.venues[vid];
+    const isSub = !!(live && live.subDays && Object.keys(live.subDays).length && window._vdField === 'sub');
+    const daysMap = live ? (isSub ? live.subDays : (live.days || {})) : {};
+    const vObj = (typeof VENUES !== 'undefined' && VENUES.find(x => x.id === vid)) || null;
+    const vName = vObj ? vObj.nameZh : vid;
+    document.getElementById('vdMonthTitle').textContent = `${vName} · ${y}年${m}月`;
+    document.getElementById('vdMonthSub').textContent = isSub ? '副場 (300m 4線) · 全月時段清單' : '主場全月開放 / 關閉時段清單';
+
+    const totalDays = new Date(y, m, 0).getDate();
+    const todayIso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Hong_Kong' }).format(new Date());
+    const dowNames = ['日','一','二','三','四','五','六'];
+    const allSlots = [];
+    for (let h = 6; h <= 22; h++) { allSlots.push(h); allSlots.push(h + 0.5); }
+
+    let html = '';
+    for (let d = 1; d <= totalDays; d++) {
+      const iso = `${String(y).padStart(4,'0')}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const dow = dowNames[new Date(y, m - 1, d).getDay()];
+      const isToday = iso === todayIso;
+      const rec = daysMap[iso];
+      const hasRec = !!rec;
+      const openSet = new Set(hasRec && Array.isArray(rec.openSlots) ? rec.openSlots : []);
+      const openArr = allSlots.filter(s => openSet.has(s));
+      const closedArr = allSlots.filter(s => !openSet.has(s));
+      const openText = hasRec ? (openArr.length ? _compressRanges(openArr).join('、') : '全日關閉') : '官方尚未公佈';
+      const closedText = hasRec ? (closedArr.length ? _compressRanges(closedArr).join('、') : '全日開放') : '';
+      const hkR = (window.HKAAA_EVENING && window.HKAAA_EVENING[vid] && window.HKAAA_EVENING[vid][iso]) || null;
+      const barHtml = allSlots.map(s => {
+        const isHk = !!(hkR && s >= hkR[0] && s < hkR[1]);
+        const cls = isHk ? 'bg-purple-600' : (!hasRec ? 'bg-slate-300' : (openSet.has(s) ? 'bg-orange-500' : 'bg-slate-700'));
+        return `<span class="flex-1 h-2 ${cls}"${isHk ? ' style="background:#9333ea"' : ''}></span>`;
+      }).join('');
+      const wrapCls = isToday ? 'bg-orange-50/70 ring-2 ring-orange-500 rounded-xl p-2.5' : 'pt-2.5 pb-1 px-1';
+      html += `<button type="button" ${isToday ? 'id="vdMonthTodayRow"' : ''} onclick="jumpToVdDay('${iso}')" class="w-full text-left active:bg-slate-50 transition ${wrapCls}">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs font-extrabold text-slate-900">${m}/${d} (${dow})</span>
+            ${isToday ? '<span class="px-1.5 py-0.5 rounded bg-slate-900 text-white text-[9px] font-bold">今日</span>' : ''}
+          </div>
+          <span class="text-[10px] font-bold ${!hasRec ? 'text-slate-400' : (openArr.length ? 'text-orange-600' : 'text-slate-600')}">${!hasRec ? '未公佈' : `可用 ${openArr.length} / 34 格`}</span>
+        </div>
+        <div class="w-full flex rounded overflow-hidden gap-[1px] bg-white mb-1.5">${barHtml}</div>
+        <div class="flex justify-between text-[8px] font-mono text-slate-400 mb-1"><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span></div>
+        <div class="text-[11px] leading-snug">
+          <div class="text-orange-700 font-semibold"><span class="inline-block w-2 h-2 rounded-sm bg-orange-500 mr-1 align-middle"></span>可用：${openText}</div>
+          ${hasRec ? `<div class="text-slate-700 font-medium mt-0.5"><span class="inline-block w-2 h-2 rounded-sm bg-slate-700 mr-1 align-middle"></span>不可：${closedText}</div>` : ''}
+          ${hkR ? `<div class="font-bold mt-0.5" style="color:#7e22ce"><span class="inline-block w-2 h-2 rounded-sm mr-1 align-middle" style="background:#9333ea"></span>田總晚訓：${_fmtSlotTime(hkR[0])}–${_fmtSlotTime(hkR[1])}</div>` : ''}
+        </div>
+      </button>`;
+    }
+    document.getElementById('vdMonthGrid').innerHTML = html;
+    setTimeout(() => {
+      const tRow = document.getElementById('vdMonthTodayRow');
+      if (tRow) tRow.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }, 60);
+  }
+</script>
+
+<script id="hkaaaScript">
+  window.HKAAA_EVENING = {"wan-chai": {"2027-01-04": [18, 21], "2027-01-05": [18, 21], "2027-01-06": [18, 21], "2027-01-07": [18, 21], "2027-01-08": [19, 21], "2027-01-11": [18, 21], "2027-01-12": [18, 21], "2027-01-13": [19, 21], "2027-01-14": [18, 21], "2027-02-02": [18, 21], "2027-02-03": [18, 21], "2027-02-04": [18, 21], "2027-02-05": [18, 21], "2027-02-09": [18, 21], "2027-02-10": [18, 21], "2027-02-11": [18, 21], "2027-02-12": [18, 21], "2027-02-15": [18, 21], "2027-03-02": [18, 21], "2027-03-03": [18, 21], "2027-03-04": [18, 21], "2027-03-05": [18, 21], "2027-03-08": [18, 21], "2027-03-09": [18, 21], "2027-03-10": [18, 21], "2027-03-11": [18, 21], "2027-03-12": [18, 21], "2027-03-24": [18, 21], "2027-03-25": [18, 21], "2027-03-30": [18, 21], "2027-03-31": [18, 21]}, "hammer-hill": {"2027-01-12": [17.5, 19.5], "2027-01-19": [17.5, 19.5], "2027-01-26": [17.5, 19.5], "2027-02-02": [17.5, 19.5], "2027-02-16": [17.5, 19.5], "2027-02-23": [17.5, 19.5], "2027-03-02": [17.5, 19.5], "2027-03-09": [17.5, 19.5], "2027-03-16": [17.5, 19.5], "2027-03-23": [17.5, 19.5], "2027-03-30": [17.5, 19.5]}, "shing-mun-valley": {"2027-01-14": [19, 22], "2027-01-19": [19, 22], "2027-01-21": [19, 22], "2027-01-26": [19, 22], "2027-01-28": [19, 22], "2027-02-02": [19, 22], "2027-02-04": [19, 22], "2027-02-11": [19, 22], "2027-02-16": [19, 22], "2027-02-18": [19, 22], "2027-02-23": [19, 22], "2027-02-25": [19, 22], "2027-03-02": [19, 22], "2027-03-04": [19, 22], "2027-03-09": [19, 22], "2027-03-11": [19, 22], "2027-03-16": [19, 22], "2027-03-18": [19, 22], "2027-03-23": [19, 22], "2027-03-25": [19, 22], "2027-03-30": [19, 22]}, "sham-shui-po": {"2027-01-06": [18, 21], "2027-01-13": [18, 21], "2027-01-20": [18, 21], "2027-01-22": [18, 21], "2027-01-27": [18, 21], "2027-01-29": [18, 21], "2027-02-03": [18, 21], "2027-02-05": [18, 21], "2027-02-10": [18, 21], "2027-02-12": [18, 21], "2027-02-17": [18, 21], "2027-02-19": [18, 21], "2027-02-24": [18, 21], "2027-02-26": [18, 21], "2027-03-03": [18, 21], "2027-03-05": [18, 21], "2027-03-10": [18, 21], "2027-03-12": [18, 21], "2027-03-17": [18, 21], "2027-03-19": [18, 21], "2027-03-24": [18, 21], "2027-03-31": [18, 21]}, "aberdeen": {"2027-01-07": [18, 21], "2027-01-14": [18, 21], "2027-01-21": [18, 21], "2027-01-28": [18, 21], "2027-02-04": [18, 21], "2027-02-11": [18, 21], "2027-02-18": [18, 21], "2027-02-25": [18, 21], "2027-03-04": [18, 21], "2027-03-11": [18, 21], "2027-03-18": [18, 21], "2027-03-25": [18, 21]}, "siu-sai-wan": {"2027-02-15": [17, 19], "2027-02-17": [17, 19], "2027-02-22": [17, 19], "2027-02-24": [17, 19], "2027-03-01": [17, 19], "2027-03-03": [17, 19], "2027-03-08": [17, 19], "2027-03-10": [17, 19], "2027-03-15": [17, 19], "2027-03-17": [17, 19], "2027-03-22": [17, 19], "2027-03-24": [17, 19], "2027-03-31": [17, 19]}};
+  window._hkaaaFilterOn = false;
+
+  function _getHkaaaRange(vid, iso) {
+    const m = window.HKAAA_EVENING && window.HKAAA_EVENING[vid];
+    return (m && m[iso]) || null;
+  }
+  function _isSlotInHkaaa(vid, iso, slot) {
+    const r = _getHkaaaRange(vid, iso);
+    return !!(r && slot >= r[0] && slot < r[1]);
+  }
+  function _fmtHr(v) {
+    const h = Math.floor(v), m = (v % 1) ? '30' : '00';
+    return String(h).padStart(2,'0') + ':' + m;
+  }
+
+  function _ensureHkaaaUI() {
+    // 1) 在「標準 400m」旁插入「🏅 田總場」快選掣
+    if (!document.getElementById('hkaaaFilterBtn')) {
+      const stdBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('標準 400m'));
+      if (stdBtn && stdBtn.parentNode) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = 'hkaaaFilterBtn';
+        btn.className = stdBtn.className.replace(/bg-orange-\d+|text-white/g, '').trim() + ' bg-purple-900/60 text-purple-200 border border-purple-400/50';
+        btn.textContent = '🏅 田總場 (6)';
+        btn.onclick = () => {
+          window._hkaaaFilterOn = !window._hkaaaFilterOn;
+          btn.classList.toggle('active', window._hkaaaFilterOn);
+          _applyHkaaaDecor();
+        };
+        stdBtn.parentNode.insertBefore(btn, stdBtn.nextSibling);
+      }
+    }
+    // 2) 在圖例「未公佈」後加入「田總晚訓」色塊
+    if (!document.getElementById('hkaaaLegendItem')) {
+      const spans = Array.from(document.querySelectorAll('span')).filter(s => s.textContent.trim() === '未公佈 / 待確認' || s.textContent.trim() === '未公佈');
+      spans.forEach(s => {
+        if (s.parentNode && !s.parentNode.querySelector('#hkaaaLegendItem') && s.parentNode.children.length >= 3) {
+          const item = document.createElement('span');
+          item.id = 'hkaaaLegendItem';
+          item.className = s.className || 'inline-flex items-center gap-1';
+          item.innerHTML = '<span class="w-2.5 h-2.5 rounded-sm" style="background:#9333ea;display:inline-block;margin-right:3px;"></span>田總晚訓';
+          s.parentNode.appendChild(item);
+        }
+      });
+    }
+  }
+
+  function _applyHkaaaDecor() {
+    _ensureHkaaaUI();
+    document.querySelectorAll('.cell-hkaaa').forEach(x => x.classList.remove('cell-hkaaa'));
+    const iso = (typeof state !== 'undefined' && state.selectedDate) || new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Hong_Kong' }).format(new Date());
+
+    // A) 主表列篩選 + 田總標籤 + 紫色半小時格
+    const rows = document.querySelectorAll('[data-toggle-row]');
+    rows.forEach(el => {
+      const vid = el.getAttribute('data-toggle-row');
+      const isHkaaa = !!window.HKAAA_EVENING[vid];
+      const tr = el.closest('tr') || el.closest('[data-venue-row]') || el.parentElement;
+      const hide = window._hkaaaFilterOn && !isHkaaa;
+      if (tr) tr.classList.toggle('hkaaa-hidden', hide);
+      document.querySelectorAll(`[data-vid="${vid}"]`).forEach(x => {
+        if (x.tagName === 'TR' || x.classList.contains('grid') || x.classList.contains('flex')) {
+          x.classList.toggle('hkaaa-hidden', hide);
+        }
+      });
+      if (isHkaaa && !el.querySelector('.hkaaa-badge')) {
+        const b = document.createElement('span');
+        b.className = 'hkaaa-badge';
+        b.textContent = '田總';
+        const titleEl = el.querySelector('.font-bold, .font-extrabold, div') || el;
+        titleEl.appendChild(b);
+      }
+      // 標記紫色半小時格
+      if (isHkaaa && tr) {
+        const r = _getHkaaaRange(vid, iso);
+        if (r) {
+          const allBoxes = Array.from(tr.querySelectorAll('.cell-open, .cell-closed, .cell-unknown')).filter(x => x.children.length === 0);
+          if (allBoxes.length === 34) {
+            for (let i = 0; i < 34; i++) {
+              const s = 6 + i * 0.5;
+              if (s >= r[0] && s < r[1]) allBoxes[i].classList.add('cell-hkaaa');
+            }
+          } else if (allBoxes.length === 17) {
+            for (let i = 0; i < 17; i++) {
+              const h = 6 + i;
+              if ((h >= r[0] && h < r[1]) || (h + 0.5 >= r[0] && h + 0.5 < r[1])) allBoxes[i].classList.add('cell-hkaaa');
+            }
+          }
+        }
+      }
+    });
+
+    // B) 獨立運動場介面 (#vdSlots) 紫色標示
+    const dVid = (typeof state !== 'undefined' && state.detailVenueId) || window._vdCurrentId;
+    const vdSlots = document.getElementById('vdSlots');
+    if (dVid && vdSlots && window.HKAAA_EVENING[dVid]) {
+      const r = _getHkaaaRange(dVid, iso);
+      if (r && !(window._vdField === 'sub' && dVid === 'tseung-kwan-o')) {
+        Array.from(vdSlots.children).forEach(row => {
+          const m = (row.textContent || '').match(/(\d{2}):(\d{2})-(\d{2}):(\d{2})/);
+          if (!m) return;
+          const s = parseInt(m[1], 10) + (m[2] === '30' ? 0.5 : 0);
+          if (s >= r[0] && s < r[1]) {
+            const bar = row.querySelector('.cell-open, .cell-closed, .cell-unknown');
+            if (bar) bar.classList.add('cell-hkaaa');
+            const badge = row.querySelector('span:last-child');
+            if (badge && !badge.dataset.hkaaa) {
+              badge.dataset.hkaaa = '1';
+              badge.style.background = '#f3e8ff';
+              badge.style.color = '#7e22ce';
+              badge.textContent = '田總晚訓';
+            }
+          }
+        });
+      }
+    }
+  }
+
+  // C) 覆蓋全月清單，同時顯示紫色條及「田總：HH:MM–HH:MM」
+  const _origRenderVdMonth = window.renderVdMonthGrid;
+  if (typeof _origRenderVdMonth === 'function') {
+    window.renderVdMonthGrid = function() {
+      _origRenderVdMonth();
+      const cur = window._vdMonthCursor;
+      if (!cur || !window.HKAAA_EVENING[cur.vid]) return;
+      const grid = document.getElementById('vdMonthGrid');
+      if (!grid) return;
+      Array.from(grid.querySelectorAll('button')).forEach(btn => {
+        const oc = btn.getAttribute('onclick') || '';
+        const mm = oc.match(/jumpToVdDay\('(\d{4}-\d{2}-\d{2})'\)/);
+        if (!mm) return;
+        const iso = mm[1];
+        const r = _getHkaaaRange(cur.vid, iso);
+        if (!r) return;
+        const barSpans = btn.querySelectorAll('.flex.rounded span');
+        let idx = 0;
+        for (let h = 6; h <= 22; h++) {
+          [h, h + 0.5].forEach(s => {
+            if (barSpans[idx] && s >= r[0] && s < r[1]) {
+              barSpans[idx].style.background = '#9333ea';
+            }
+            idx++;
+          });
+        }
+        const textBox = btn.querySelector('.text-\[11px\]');
+        if (textBox && !textBox.querySelector('.hkaaa-note')) {
+          const div = document.createElement('div');
+          div.className = 'hkaaa-note font-bold mt-0.5';
+          div.style.color = '#7e22ce';
+          div.innerHTML = `<span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#9333ea;margin-right:4px;vertical-align:middle;"></span>田總：${_fmtHr(r[0])}–${_fmtHr(r[1])}`;
+          textBox.appendChild(div);
+        }
+      });
+    };
+  }
+
+  setInterval(_applyHkaaaDecor, 400);
+  document.addEventListener('DOMContentLoaded', () => setTimeout(_applyHkaaaDecor, 150));
+</script>
+<script id="hkaaaPainterV2">
+(function() {
+  const NAME_TO_VID = {
+    '灣仔運動場': 'wan-chai',
+    '斧山道運動場': 'hammer-hill',
+    '城門谷運動場': 'shing-mun-valley',
+    '深水埗運動場': 'sham-shui-po',
+    '香港仔運動場': 'aberdeen',
+    '小西灣運動場': 'siu-sai-wan'
+  };
+  const pad = n => String(n).padStart(2, '0');
+  const fmtHr = h => {
+    const hh = Math.floor(h), mm = Math.round((h - hh) * 60);
+    return pad(hh) + ':' + pad(mm);
+  };
+  function detectVid(text) {
+    if (!text) return null;
+    for (const [name, vid] of Object.entries(NAME_TO_VID)) {
+      if (text.includes(name)) return vid;
+    }
+    return null;
+  }
+
+  let painting = false;
+
+  function paintVenueDetail() {
+    const page = document.getElementById('venueDetailPage');
+    const slots = document.getElementById('vdSlots');
+    if (!page || !slots || !window.HKAAA_EVENING) return;
+    const vid = detectVid(page.innerText || page.textContent || '');
+    const dm = (page.innerText || page.textContent || '').match(/(\d{4})年(\d{1,2})月(\d{1,2})日/);
+    if (!vid || !dm) return;
+    const iso = `${dm[1]}-${pad(dm[2])}-${pad(dm[3])}`;
+    const r = window.HKAAA_EVENING[vid] && window.HKAAA_EVENING[vid][iso];
+
+    slots.querySelectorAll('[data-hkaaa-row]').forEach(el => el.removeAttribute('data-hkaaa-row'));
+    if (!r) return;
+
+    const children = Array.from(slots.children);
+    children.forEach(row => {
+      const m = (row.textContent || '').match(/(\d{2}):(\d{2})\s*[-–~]\s*(\d{2}):(\d{2})/);
+      if (!m) return;
+      const s = parseInt(m[1], 10) + parseInt(m[2], 10) / 60;
+      const e = parseInt(m[3], 10) + parseInt(m[4], 10) / 60;
+      if (!(s < r[1] && e > r[0])) return;
+
+      row.setAttribute('data-hkaaa-row', '1');
+      // Paint progress bar inside row
+      const bars = row.querySelectorAll('div');
+      bars.forEach(b => {
+        if (b.children.length === 0 && b.className && /rounded|h-/.test(b.className) && !/不能|可用|未公佈|田總/.test(b.textContent || '')) {
+          if (b.offsetWidth > 40 || /flex-1|w-full/.test(b.className)) {
+            b.classList.add('cell-hkaaa');
+            b.style.setProperty('background', '#9333ea', 'important');
+          }
+        }
+      });
+      // Replace status pill text
+      const pills = row.querySelectorAll('span, div, button');
+      pills.forEach(el => {
+        if (el.children.length !== 0) return;
+        const t = (el.textContent || '').trim();
+        if (t === '不能使用' || t === '可使用' || t === '未公佈' || t === '關閉' || t === '開放') {
+          el.textContent = '田總晚訓';
+          el.classList.add('hkaaa-badge');
+        }
+      });
+    });
+  }
+
+  function paintMonthList() {
+    const modal = document.getElementById('vdMonthModal');
+    const grid = document.getElementById('vdMonthGrid');
+    if (!modal || !grid || !window.HKAAA_EVENING) return;
+    const headerText = (modal.querySelector('#vdMonthTitle')?.textContent || modal.innerText || '');
+    const vid = detectVid(headerText);
+    const ym = headerText.match(/(\d{4})年(\d{1,2})月/);
+    if (!vid || !ym) return;
+    const y = ym[1], mo = pad(ym[2]);
+    const map = window.HKAAA_EVENING[vid];
+    if (!map) return;
+
+    Array.from(grid.children).forEach(card => {
+      const dm = (card.textContent || '').match(/(\d{1,2})\/(\d{1,2})\s*\([一二三四五六日]\)/);
+      if (!dm) return;
+      const iso = `${y}-${mo}-${pad(dm[2])}`;
+      const r = map[iso];
+      if (!r) return;
+
+      // Paint matching half-hour segments (06:00-23:00 = 34 cells)
+      const allContainers = card.querySelectorAll('div');
+      for (const c of allContainers) {
+        if (c.children.length === 34) {
+          for (let i = 0; i < 34; i++) {
+            const t = 6 + i * 0.5;
+            if (t >= r[0] && t < r[1]) {
+              c.children[i].classList.add('cell-hkaaa');
+              c.children[i].style.setProperty('background', '#9333ea', 'important');
+            }
+          }
+          break;
+        }
+      }
+      // Add purple training time text if missing
+      if (!card.querySelector('[data-hkaaa-tag]') && !(card.textContent || '').includes('田總晚訓')) {
+        const tag = document.createElement('div');
+        tag.setAttribute('data-hkaaa-tag', '1');
+        tag.style.cssText = 'font-size:11px;font-weight:700;color:#7e22ce;margin-top:4px;';
+        tag.textContent = `● 田總晚訓：${fmtHr(r[0])}–${fmtHr(r[1])}`;
+        card.appendChild(tag);
+      }
+    });
+  }
+
+  
+  function fixSmallBadges() {
+    document.querySelectorAll('span, div').forEach(el => {
+      if (el.children.length === 0 && (el.textContent || '').trim() === '田總') {
+        el.classList.remove('cell-hkaaa');
+        el.classList.add('hkaaa-badge');
+        el.style.removeProperty('background');
+        el.style.removeProperty('color');
+      }
+    });
+  }
+
+  
+  function bindMonthCardTaps() {
+    const modal = document.getElementById('vdMonthModal');
+    const grid = document.getElementById('vdMonthGrid');
+    if (!modal || !grid) return;
+    const headerText = (modal.querySelector('#vdMonthTitle')?.textContent || modal.innerText || '');
+    const ym = headerText.match(/(\d{4})年(\d{1,2})月/);
+    if (!ym) return;
+    const y = ym[1], mo = pad(ym[2]);
+
+    Array.from(grid.children).forEach(card => {
+      const dm = (card.textContent || '').match(/(\d{1,2})\/(\d{1,2})\s*\([一二三四五六日]\)/);
+      if (!dm) return;
+      const iso = `${y}-${mo}-${pad(dm[2])}`;
+      if (card.dataset.jumpIso === iso) return;
+      card.dataset.jumpIso = iso;
+      card.style.cursor = 'pointer';
+      card.addEventListener('click', () => {
+        if (typeof window.jumpToVdDay === 'function') {
+          window.jumpToVdDay(iso);
+        } else {
+          const closeBtn = modal.querySelector('#vdMonthClose, button');
+          if (modal.classList) modal.classList.add('hidden');
+          modal.style.display = 'none';
+          const dateEl = document.getElementById('datePicker') || document.querySelector('input[type="date"]');
+          if (dateEl) {
+            dateEl.value = iso;
+            dateEl.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+          if (typeof window.renderVenueDetail === 'function') window.renderVenueDetail();
+        }
+      });
+    });
+  }
+
+  function runAll() {
+    bindMonthCardTaps();
+    fixSmallBadges();
+    if (painting) return;
+    painting = true;
+    try {
+      paintVenueDetail();
+      paintMonthList();
+    } finally {
+      painting = false;
+    }
+  }
+
+  const obs = new MutationObserver(() => {
+    if (painting) return;
+    runAll();
+  });
+
+  function init() {
+    ['vdSlots', 'vdMonthGrid', 'venueDetailPage'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) obs.observe(el, { childList: true, subtree: true });
+    });
+    runAll();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+  document.addEventListener('click', () => setTimeout(runAll, 60));
 })();
 </script>
 </body>
