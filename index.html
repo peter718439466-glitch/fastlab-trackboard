@@ -2308,7 +2308,7 @@ const VENUE_OFFICIAL_URLS = {"wan-chai": "https://www.lcsd.gov.hk/clpss/tc/webAp
         }
       }
       // Add purple training time text if missing
-      if (!card.querySelector('[data-hkaaa-tag]')) {
+      if (!card.querySelector('[data-hkaaa-tag]') && !(card.textContent || '').includes('田總晚訓')) {
         const tag = document.createElement('div');
         tag.setAttribute('data-hkaaa-tag', '1');
         tag.style.cssText = 'font-size:11px;font-weight:700;color:#7e22ce;margin-top:4px;';
