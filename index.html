@@ -59,6 +59,16 @@
     opacity: 1;
   }
 </style>
+<style id="hkaaaStyles">
+  .cell-hkaaa { background: #9333ea !important; }
+  .hkaaa-badge {
+    display: inline-flex; align-items: center; padding: 1px 5px; margin-left: 4px;
+    border-radius: 6px; font-size: 9px; font-weight: 800; line-height: 1.3;
+    background: #f3e8ff; color: #7e22ce; border: 1px solid #d8b4fe; vertical-align: middle;
+  }
+  #hkaaaFilterBtn.active { background: #9333ea !important; color: #fff !important; border-color: #9333ea !important; }
+  tr.hkaaa-hidden { display: none !important; }
+</style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -2014,5 +2024,161 @@ const VENUE_OFFICIAL_URLS = {"wan-chai": "https://www.lcsd.gov.hk/clpss/tc/webAp
   }
 </script>
 
+<script id="hkaaaScript">
+  window.HKAAA_EVENING = {"wan-chai": {"2027-01-04": [18, 21], "2027-01-05": [18, 21], "2027-01-06": [18, 21], "2027-01-07": [18, 21], "2027-01-08": [19, 21], "2027-01-11": [18, 21], "2027-01-12": [18, 21], "2027-01-13": [19, 21], "2027-01-14": [18, 21], "2027-02-02": [18, 21], "2027-02-03": [18, 21], "2027-02-04": [18, 21], "2027-02-05": [18, 21], "2027-02-09": [18, 21], "2027-02-10": [18, 21], "2027-02-11": [18, 21], "2027-02-12": [18, 21], "2027-02-15": [18, 21], "2027-03-02": [18, 21], "2027-03-03": [18, 21], "2027-03-04": [18, 21], "2027-03-05": [18, 21], "2027-03-08": [18, 21], "2027-03-09": [18, 21], "2027-03-10": [18, 21], "2027-03-11": [18, 21], "2027-03-12": [18, 21], "2027-03-24": [18, 21], "2027-03-25": [18, 21], "2027-03-30": [18, 21], "2027-03-31": [18, 21]}, "hammer-hill": {"2027-01-12": [17.5, 19.5], "2027-01-19": [17.5, 19.5], "2027-01-26": [17.5, 19.5], "2027-02-02": [17.5, 19.5], "2027-02-16": [17.5, 19.5], "2027-02-23": [17.5, 19.5], "2027-03-02": [17.5, 19.5], "2027-03-09": [17.5, 19.5], "2027-03-16": [17.5, 19.5], "2027-03-23": [17.5, 19.5], "2027-03-30": [17.5, 19.5]}, "shing-mun-valley": {"2027-01-14": [19, 22], "2027-01-19": [19, 22], "2027-01-21": [19, 22], "2027-01-26": [19, 22], "2027-01-28": [19, 22], "2027-02-02": [19, 22], "2027-02-04": [19, 22], "2027-02-11": [19, 22], "2027-02-16": [19, 22], "2027-02-18": [19, 22], "2027-02-23": [19, 22], "2027-02-25": [19, 22], "2027-03-02": [19, 22], "2027-03-04": [19, 22], "2027-03-09": [19, 22], "2027-03-11": [19, 22], "2027-03-16": [19, 22], "2027-03-18": [19, 22], "2027-03-23": [19, 22], "2027-03-25": [19, 22], "2027-03-30": [19, 22]}, "sham-shui-po": {"2027-01-06": [18, 21], "2027-01-13": [18, 21], "2027-01-20": [18, 21], "2027-01-22": [18, 21], "2027-01-27": [18, 21], "2027-01-29": [18, 21], "2027-02-03": [18, 21], "2027-02-05": [18, 21], "2027-02-10": [18, 21], "2027-02-12": [18, 21], "2027-02-17": [18, 21], "2027-02-19": [18, 21], "2027-02-24": [18, 21], "2027-02-26": [18, 21], "2027-03-03": [18, 21], "2027-03-05": [18, 21], "2027-03-10": [18, 21], "2027-03-12": [18, 21], "2027-03-17": [18, 21], "2027-03-19": [18, 21], "2027-03-24": [18, 21], "2027-03-31": [18, 21]}, "aberdeen": {"2027-01-07": [18, 21], "2027-01-14": [18, 21], "2027-01-21": [18, 21], "2027-01-28": [18, 21], "2027-02-04": [18, 21], "2027-02-11": [18, 21], "2027-02-18": [18, 21], "2027-02-25": [18, 21], "2027-03-04": [18, 21], "2027-03-11": [18, 21], "2027-03-18": [18, 21], "2027-03-25": [18, 21]}, "siu-sai-wan": {"2027-02-15": [17, 19], "2027-02-17": [17, 19], "2027-02-22": [17, 19], "2027-02-24": [17, 19], "2027-03-01": [17, 19], "2027-03-03": [17, 19], "2027-03-08": [17, 19], "2027-03-10": [17, 19], "2027-03-15": [17, 19], "2027-03-17": [17, 19], "2027-03-22": [17, 19], "2027-03-24": [17, 19], "2027-03-31": [17, 19]}};
+  window._hkaaaFilterOn = false;
+
+  function _getHkaaaRange(vid, iso) {
+    const m = window.HKAAA_EVENING && window.HKAAA_EVENING[vid];
+    return (m && m[iso]) || null;
+  }
+  function _isSlotInHkaaa(vid, iso, slot) {
+    const r = _getHkaaaRange(vid, iso);
+    return !!(r && slot >= r[0] && slot < r[1]);
+  }
+  function _fmtHr(v) {
+    const h = Math.floor(v), m = (v % 1) ? '30' : '00';
+    return String(h).padStart(2,'0') + ':' + m;
+  }
+
+  function _ensureHkaaaUI() {
+    // 1) 在「標準 400m」旁插入「🏅 田總場」快選掣
+    if (!document.getElementById('hkaaaFilterBtn')) {
+      const stdBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('標準 400m'));
+      if (stdBtn && stdBtn.parentNode) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = 'hkaaaFilterBtn';
+        btn.className = stdBtn.className.replace(/bg-orange-\d+|text-white/g, '').trim() + ' bg-purple-900/60 text-purple-200 border border-purple-400/50';
+        btn.textContent = '🏅 田總場 (6)';
+        btn.onclick = () => {
+          window._hkaaaFilterOn = !window._hkaaaFilterOn;
+          btn.classList.toggle('active', window._hkaaaFilterOn);
+          _applyHkaaaDecor();
+        };
+        stdBtn.parentNode.insertBefore(btn, stdBtn.nextSibling);
+      }
+    }
+    // 2) 在圖例「未公佈」後加入「田總晚訓」色塊
+    if (!document.getElementById('hkaaaLegendItem')) {
+      const spans = Array.from(document.querySelectorAll('span')).filter(s => s.textContent.trim() === '未公佈 / 待確認' || s.textContent.trim() === '未公佈');
+      spans.forEach(s => {
+        if (s.parentNode && !s.parentNode.querySelector('#hkaaaLegendItem') && s.parentNode.children.length >= 3) {
+          const item = document.createElement('span');
+          item.id = 'hkaaaLegendItem';
+          item.className = s.className || 'inline-flex items-center gap-1';
+          item.innerHTML = '<span class="w-2.5 h-2.5 rounded-sm" style="background:#9333ea;display:inline-block;margin-right:3px;"></span>田總晚訓';
+          s.parentNode.appendChild(item);
+        }
+      });
+    }
+  }
+
+  function _applyHkaaaDecor() {
+    _ensureHkaaaUI();
+    const iso = (typeof state !== 'undefined' && state.selectedDate) || new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Hong_Kong' }).format(new Date());
+
+    // A) 主表列篩選 + 田總標籤 + 紫色半小時格
+    const rows = document.querySelectorAll('[data-toggle-row]');
+    rows.forEach(el => {
+      const vid = el.getAttribute('data-toggle-row');
+      const isHkaaa = !!window.HKAAA_EVENING[vid];
+      const tr = el.closest('tr') || el.parentElement;
+      if (tr) tr.classList.toggle('hkaaa-hidden', window._hkaaaFilterOn && !isHkaaa);
+      if (isHkaaa && !el.querySelector('.hkaaa-badge')) {
+        const b = document.createElement('span');
+        b.className = 'hkaaa-badge';
+        b.textContent = '田總';
+        const titleEl = el.querySelector('.font-bold, .font-extrabold, div') || el;
+        titleEl.appendChild(b);
+      }
+      // 標記紫色半小時格
+      if (isHkaaa && tr) {
+        const r = _getHkaaaRange(vid, iso);
+        if (r) {
+          const tds = tr.querySelectorAll('td');
+          for (let h = 6; h <= 22; h++) {
+            const td = tds[h - 5];
+            if (!td) continue;
+            const halves = td.querySelectorAll('span, div');
+            const boxes = Array.from(halves).filter(x => x.className && /cell-open|cell-closed|cell-unknown/.test(x.className) && x.children.length === 0);
+            if (boxes.length >= 2) {
+              if (h >= r[0] && h < r[1]) boxes[0].classList.add('cell-hkaaa');
+              if (h + 0.5 >= r[0] && h + 0.5 < r[1]) boxes[1].classList.add('cell-hkaaa');
+            } else if (boxes.length === 1) {
+              if ((h >= r[0] && h < r[1]) || (h + 0.5 >= r[0] && h + 0.5 < r[1])) boxes[0].classList.add('cell-hkaaa');
+            }
+          }
+        }
+      }
+    });
+
+    // B) 獨立運動場介面 (#vdSlots) 紫色標示
+    const dVid = (typeof state !== 'undefined' && state.detailVenueId) || window._vdCurrentId;
+    const vdSlots = document.getElementById('vdSlots');
+    if (dVid && vdSlots && window.HKAAA_EVENING[dVid]) {
+      const r = _getHkaaaRange(dVid, iso);
+      if (r && !(window._vdField === 'sub' && dVid === 'tseung-kwan-o')) {
+        Array.from(vdSlots.children).forEach(row => {
+          const m = (row.textContent || '').match(/(\d{2}):(\d{2})-(\d{2}):(\d{2})/);
+          if (!m) return;
+          const s = parseInt(m[1], 10) + (m[2] === '30' ? 0.5 : 0);
+          if (s >= r[0] && s < r[1]) {
+            const bar = row.querySelector('.cell-open, .cell-closed, .cell-unknown');
+            if (bar) bar.classList.add('cell-hkaaa');
+            const badge = row.querySelector('span:last-child');
+            if (badge && !badge.dataset.hkaaa) {
+              badge.dataset.hkaaa = '1';
+              badge.style.background = '#f3e8ff';
+              badge.style.color = '#7e22ce';
+              badge.textContent = '田總晚訓';
+            }
+          }
+        });
+      }
+    }
+  }
+
+  // C) 覆蓋全月清單，同時顯示紫色條及「田總：HH:MM–HH:MM」
+  const _origRenderVdMonth = window.renderVdMonthGrid;
+  if (typeof _origRenderVdMonth === 'function') {
+    window.renderVdMonthGrid = function() {
+      _origRenderVdMonth();
+      const cur = window._vdMonthCursor;
+      if (!cur || !window.HKAAA_EVENING[cur.vid]) return;
+      const grid = document.getElementById('vdMonthGrid');
+      if (!grid) return;
+      Array.from(grid.querySelectorAll('button')).forEach(btn => {
+        const oc = btn.getAttribute('onclick') || '';
+        const mm = oc.match(/jumpToVdDay\('(\d{4}-\d{2}-\d{2})'\)/);
+        if (!mm) return;
+        const iso = mm[1];
+        const r = _getHkaaaRange(cur.vid, iso);
+        if (!r) return;
+        const barSpans = btn.querySelectorAll('.flex.rounded span');
+        let idx = 0;
+        for (let h = 6; h <= 22; h++) {
+          [h, h + 0.5].forEach(s => {
+            if (barSpans[idx] && s >= r[0] && s < r[1]) {
+              barSpans[idx].style.background = '#9333ea';
+            }
+            idx++;
+          });
+        }
+        const textBox = btn.querySelector('.text-\[11px\]');
+        if (textBox && !textBox.querySelector('.hkaaa-note')) {
+          const div = document.createElement('div');
+          div.className = 'hkaaa-note font-bold mt-0.5';
+          div.style.color = '#7e22ce';
+          div.innerHTML = `<span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#9333ea;margin-right:4px;vertical-align:middle;"></span>田總：${_fmtHr(r[0])}–${_fmtHr(r[1])}`;
+          textBox.appendChild(div);
+        }
+      });
+    };
+  }
+
+  setInterval(_applyHkaaaDecor, 400);
+  document.addEventListener('DOMContentLoaded', () => setTimeout(_applyHkaaaDecor, 150));
+</script>
 </body>
 </html>
