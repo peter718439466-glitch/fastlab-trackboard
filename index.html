@@ -1995,9 +1995,11 @@ const VENUE_OFFICIAL_URLS = {"wan-chai": "https://www.lcsd.gov.hk/clpss/tc/webAp
       const closedArr = allSlots.filter(s => !openSet.has(s));
       const openText = hasRec ? (openArr.length ? _compressRanges(openArr).join('、') : '全日關閉') : '官方尚未公佈';
       const closedText = hasRec ? (closedArr.length ? _compressRanges(closedArr).join('、') : '全日開放') : '';
+      const hkR = (window.HKAAA_EVENING && window.HKAAA_EVENING[vid] && window.HKAAA_EVENING[vid][iso]) || null;
       const barHtml = allSlots.map(s => {
-        const cls = !hasRec ? 'bg-slate-300' : (openSet.has(s) ? 'bg-orange-500' : 'bg-slate-700');
-        return `<span class="flex-1 h-2 ${cls}"></span>`;
+        const isHk = !!(hkR && s >= hkR[0] && s < hkR[1]);
+        const cls = isHk ? 'bg-purple-600' : (!hasRec ? 'bg-slate-300' : (openSet.has(s) ? 'bg-orange-500' : 'bg-slate-700'));
+        return `<span class="flex-1 h-2 ${cls}"${isHk ? ' style="background:#9333ea"' : ''}></span>`;
       }).join('');
       const wrapCls = isToday ? 'bg-orange-50/70 ring-2 ring-orange-500 rounded-xl p-2.5' : 'pt-2.5 pb-1 px-1';
       html += `<button type="button" ${isToday ? 'id="vdMonthTodayRow"' : ''} onclick="jumpToVdDay('${iso}')" class="w-full text-left active:bg-slate-50 transition ${wrapCls}">
@@ -2013,6 +2015,7 @@ const VENUE_OFFICIAL_URLS = {"wan-chai": "https://www.lcsd.gov.hk/clpss/tc/webAp
         <div class="text-[11px] leading-snug">
           <div class="text-orange-700 font-semibold"><span class="inline-block w-2 h-2 rounded-sm bg-orange-500 mr-1 align-middle"></span>可用：${openText}</div>
           ${hasRec ? `<div class="text-slate-700 font-medium mt-0.5"><span class="inline-block w-2 h-2 rounded-sm bg-slate-700 mr-1 align-middle"></span>不可：${closedText}</div>` : ''}
+          ${hkR ? `<div class="font-bold mt-0.5" style="color:#7e22ce"><span class="inline-block w-2 h-2 rounded-sm mr-1 align-middle" style="background:#9333ea"></span>田總晚訓：${_fmtSlotTime(hkR[0])}–${_fmtSlotTime(hkR[1])}</div>` : ''}
         </div>
       </button>`;
     }
@@ -2076,6 +2079,7 @@ const VENUE_OFFICIAL_URLS = {"wan-chai": "https://www.lcsd.gov.hk/clpss/tc/webAp
 
   function _applyHkaaaDecor() {
     _ensureHkaaaUI();
+    document.querySelectorAll('.cell-hkaaa').forEach(x => x.classList.remove('cell-hkaaa'));
     const iso = (typeof state !== 'undefined' && state.selectedDate) || new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Hong_Kong' }).format(new Date());
 
     // A) 主表列篩選 + 田總標籤 + 紫色半小時格
@@ -2102,17 +2106,16 @@ const VENUE_OFFICIAL_URLS = {"wan-chai": "https://www.lcsd.gov.hk/clpss/tc/webAp
       if (isHkaaa && tr) {
         const r = _getHkaaaRange(vid, iso);
         if (r) {
-          const tds = tr.querySelectorAll('td');
-          for (let h = 6; h <= 22; h++) {
-            const td = tds[h - 5];
-            if (!td) continue;
-            const halves = td.querySelectorAll('span, div');
-            const boxes = Array.from(halves).filter(x => x.className && /cell-open|cell-closed|cell-unknown/.test(x.className) && x.children.length === 0);
-            if (boxes.length >= 2) {
-              if (h >= r[0] && h < r[1]) boxes[0].classList.add('cell-hkaaa');
-              if (h + 0.5 >= r[0] && h + 0.5 < r[1]) boxes[1].classList.add('cell-hkaaa');
-            } else if (boxes.length === 1) {
-              if ((h >= r[0] && h < r[1]) || (h + 0.5 >= r[0] && h + 0.5 < r[1])) boxes[0].classList.add('cell-hkaaa');
+          const allBoxes = Array.from(tr.querySelectorAll('.cell-open, .cell-closed, .cell-unknown')).filter(x => x.children.length === 0);
+          if (allBoxes.length === 34) {
+            for (let i = 0; i < 34; i++) {
+              const s = 6 + i * 0.5;
+              if (s >= r[0] && s < r[1]) allBoxes[i].classList.add('cell-hkaaa');
+            }
+          } else if (allBoxes.length === 17) {
+            for (let i = 0; i < 17; i++) {
+              const h = 6 + i;
+              if ((h >= r[0] && h < r[1]) || (h + 0.5 >= r[0] && h + 0.5 < r[1])) allBoxes[i].classList.add('cell-hkaaa');
             }
           }
         }
