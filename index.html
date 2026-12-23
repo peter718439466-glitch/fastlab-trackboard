@@ -67,9 +67,20 @@
   color: #ffffff !important;
 }
 .hkaaa-badge {
-  background: #9333ea !important;
-  background-color: #9333ea !important;
-  color: #ffffff !important;
+  background: #f3e8ff !important;
+  background-color: #f3e8ff !important;
+  color: #7e22ce !important;
+  border: 1px solid #d8b4fe !important;
+  font-size: 10px !important;
+  line-height: 1.2 !important;
+  padding: 1px 6px !important;
+  border-radius: 9999px !important;
+  font-weight: 700 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  width: fit-content !important;
+  height: auto !important;
+  margin-top: 2px !important;
 }
 .hkaaa-hidden { display: none !important; }
 </style>
@@ -2258,8 +2269,6 @@ const VENUE_OFFICIAL_URLS = {"wan-chai": "https://www.lcsd.gov.hk/clpss/tc/webAp
         if (t === '不能使用' || t === '可使用' || t === '未公佈' || t === '關閉' || t === '開放') {
           el.textContent = '田總晚訓';
           el.classList.add('hkaaa-badge');
-          el.style.setProperty('background', '#9333ea', 'important');
-          el.style.setProperty('color', '#ffffff', 'important');
         }
       });
     });
@@ -2309,7 +2318,20 @@ const VENUE_OFFICIAL_URLS = {"wan-chai": "https://www.lcsd.gov.hk/clpss/tc/webAp
     });
   }
 
+  
+  function fixSmallBadges() {
+    document.querySelectorAll('span, div').forEach(el => {
+      if (el.children.length === 0 && (el.textContent || '').trim() === '田總') {
+        el.classList.remove('cell-hkaaa');
+        el.classList.add('hkaaa-badge');
+        el.style.removeProperty('background');
+        el.style.removeProperty('color');
+      }
+    });
+  }
+
   function runAll() {
+    fixSmallBadges();
     if (painting) return;
     painting = true;
     try {
