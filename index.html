@@ -2416,6 +2416,27 @@ const VENUE_OFFICIAL_URLS = {"wan-chai": "https://www.lcsd.gov.hk/clpss/tc/webAp
     });
   }
 
+  function syncHkaaaLinkBtn() {
+    const page = document.getElementById('venueDetailPage');
+    if (!page || !window.HKAAA_EVENING) return;
+    const vid = detectVid(page.innerText || page.textContent || '');
+    const isHk = !!(vid && window.HKAAA_EVENING[vid]);
+    let btn = document.getElementById('vdHkaaaLinkBtn');
+    if (!btn) {
+      const ref = document.getElementById('vdMonthBtn') || document.getElementById('vdSlots');
+      if (!ref || !ref.parentNode) return;
+      btn = document.createElement('a');
+      btn.id = 'vdHkaaaLinkBtn';
+      btn.href = 'https://www.hkaaa.com/tc/training/evening_training/509';
+      btn.target = '_blank';
+      btn.rel = 'noopener noreferrer';
+      btn.textContent = '🏅 詳細田總晚間訓練';
+      btn.style.cssText = 'display:none;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:8px;padding:10px 14px;border-radius:12px;background:#9333ea;color:#ffffff;font-size:13px;font-weight:700;text-decoration:none;box-shadow:0 2px 8px rgba(147,51,234,0.35);';
+      ref.parentNode.insertBefore(btn, ref.nextSibling);
+    }
+    btn.style.display = isHk ? 'flex' : 'none';
+  }
+  
   function runAll() {
     bindMonthCardTaps();
     fixSmallBadges();
@@ -2423,6 +2444,7 @@ const VENUE_OFFICIAL_URLS = {"wan-chai": "https://www.lcsd.gov.hk/clpss/tc/webAp
     painting = true;
     try {
       paintVenueDetail();
+      syncHkaaaLinkBtn();
       paintMonthList();
     } finally {
       painting = false;
