@@ -698,10 +698,26 @@ const VENUE_OFFICIAL_URLS = {"wan-chai": "https://www.lcsd.gov.hk/clpss/tc/webAp
     const __nextY = __hkM === 12 ? __hkY + 1 : __hkY;
     const __nextM = __hkM === 12 ? 1 : __hkM + 1;
     const __MON_EN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-    const MONTHS = [
-      { key: `${__hkY}-${String(__hkM).padStart(2,'0')}`, year: __hkY, month: __hkM, labelZh: `${__hkY}年${__hkM}月（今個月）`, labelEn: `${__MON_EN[__hkM-1]} ${__hkY} (This Month)`, isCurrent: true },
-      { key: `${__nextY}-${String(__nextM).padStart(2,'0')}`, year: __nextY, month: __nextM, labelZh: `${__nextY}年${__nextM}月`, labelEn: `${__MON_EN[__nextM-1]} ${__nextY}`, isCurrent: false }
-    ];
+    const MONTHS = (() => {
+  const arr = [];
+  let y = __hkY, m = __hkM;
+  const minEndY = 2027, minEndM = 3;
+  while (arr.length < 2 || (y < minEndY || (y === minEndY && m <= minEndM))) {
+    const isCur = (arr.length === 0);
+    arr.push({
+      key: `${y}-${String(m).padStart(2, '0')}`,
+      year: y,
+      month: m,
+      labelZh: isCur ? `${y}年${m}月（今個月）` : `${y}年${m}月`,
+      labelEn: isCur ? `${__MON_EN[m - 1]} ${y} (This Month)` : `${__MON_EN[m - 1]} ${y}`,
+      isCurrent: isCur
+    });
+    m++;
+    if (m > 12) { m = 1; y++; }
+    if (arr.length >= 12) break;
+  }
+  return arr;
+})();
     const DOW_ZH = ['週日','週一','週二','週三','週四','週五','週六'];
     const DOW_EN = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
     const DATES = [];
