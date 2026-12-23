@@ -67,7 +67,7 @@
     background: #f3e8ff; color: #7e22ce; border: 1px solid #d8b4fe; vertical-align: middle;
   }
   #hkaaaFilterBtn.active { background: #9333ea !important; color: #fff !important; border-color: #9333ea !important; }
-  tr.hkaaa-hidden { display: none !important; }
+  .hkaaa-hidden { display: none !important; }
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -2083,8 +2083,14 @@ const VENUE_OFFICIAL_URLS = {"wan-chai": "https://www.lcsd.gov.hk/clpss/tc/webAp
     rows.forEach(el => {
       const vid = el.getAttribute('data-toggle-row');
       const isHkaaa = !!window.HKAAA_EVENING[vid];
-      const tr = el.closest('tr') || el.parentElement;
-      if (tr) tr.classList.toggle('hkaaa-hidden', window._hkaaaFilterOn && !isHkaaa);
+      const tr = el.closest('tr') || el.closest('[data-venue-row]') || el.parentElement;
+      const hide = window._hkaaaFilterOn && !isHkaaa;
+      if (tr) tr.classList.toggle('hkaaa-hidden', hide);
+      document.querySelectorAll(`[data-vid="${vid}"]`).forEach(x => {
+        if (x.tagName === 'TR' || x.classList.contains('grid') || x.classList.contains('flex')) {
+          x.classList.toggle('hkaaa-hidden', hide);
+        }
+      });
       if (isHkaaa && !el.querySelector('.hkaaa-badge')) {
         const b = document.createElement('span');
         b.className = 'hkaaa-badge';
