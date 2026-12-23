@@ -60,14 +60,18 @@
   }
 </style>
 <style id="hkaaaStyles">
-  .cell-hkaaa { background: #9333ea !important; }
-  .hkaaa-badge {
-    display: inline-flex; align-items: center; padding: 1px 5px; margin-left: 4px;
-    border-radius: 6px; font-size: 9px; font-weight: 800; line-height: 1.3;
-    background: #f3e8ff; color: #7e22ce; border: 1px solid #d8b4fe; vertical-align: middle;
-  }
-  #hkaaaFilterBtn.active { background: #9333ea !important; color: #fff !important; border-color: #9333ea !important; }
-  .hkaaa-hidden { display: none !important; }
+.cell-hkaaa {
+  background: #9333ea !important;
+  background-color: #9333ea !important;
+  border-color: #7e22ce !important;
+  color: #ffffff !important;
+}
+.hkaaa-badge {
+  background: #9333ea !important;
+  background-color: #9333ea !important;
+  color: #ffffff !important;
+}
+.hkaaa-hidden { display: none !important; }
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -2188,6 +2192,154 @@ const VENUE_OFFICIAL_URLS = {"wan-chai": "https://www.lcsd.gov.hk/clpss/tc/webAp
 
   setInterval(_applyHkaaaDecor, 400);
   document.addEventListener('DOMContentLoaded', () => setTimeout(_applyHkaaaDecor, 150));
+</script>
+<script id="hkaaaPainterV2">
+(function() {
+  const NAME_TO_VID = {
+    '灣仔運動場': 'wan-chai',
+    '斧山道運動場': 'hammer-hill',
+    '城門谷運動場': 'shing-mun-valley',
+    '深水埗運動場': 'sham-shui-po',
+    '香港仔運動場': 'aberdeen',
+    '小西灣運動場': 'siu-sai-wan'
+  };
+  const pad = n => String(n).padStart(2, '0');
+  const fmtHr = h => {
+    const hh = Math.floor(h), mm = Math.round((h - hh) * 60);
+    return pad(hh) + ':' + pad(mm);
+  };
+  function detectVid(text) {
+    if (!text) return null;
+    for (const [name, vid] of Object.entries(NAME_TO_VID)) {
+      if (text.includes(name)) return vid;
+    }
+    return null;
+  }
+
+  let painting = false;
+
+  function paintVenueDetail() {
+    const page = document.getElementById('venueDetailPage');
+    const slots = document.getElementById('vdSlots');
+    if (!page || !slots || !window.HKAAA_EVENING) return;
+    const vid = detectVid(page.innerText || page.textContent || '');
+    const dm = (page.innerText || page.textContent || '').match(/(\d{4})年(\d{1,2})月(\d{1,2})日/);
+    if (!vid || !dm) return;
+    const iso = `${dm[1]}-${pad(dm[2])}-${pad(dm[3])}`;
+    const r = window.HKAAA_EVENING[vid] && window.HKAAA_EVENING[vid][iso];
+
+    slots.querySelectorAll('[data-hkaaa-row]').forEach(el => el.removeAttribute('data-hkaaa-row'));
+    if (!r) return;
+
+    const children = Array.from(slots.children);
+    children.forEach(row => {
+      const m = (row.textContent || '').match(/(\d{2}):(\d{2})\s*[-–~]\s*(\d{2}):(\d{2})/);
+      if (!m) return;
+      const s = parseInt(m[1], 10) + parseInt(m[2], 10) / 60;
+      const e = parseInt(m[3], 10) + parseInt(m[4], 10) / 60;
+      if (!(s < r[1] && e > r[0])) return;
+
+      row.setAttribute('data-hkaaa-row', '1');
+      // Paint progress bar inside row
+      const bars = row.querySelectorAll('div');
+      bars.forEach(b => {
+        if (b.children.length === 0 && b.className && /rounded|h-/.test(b.className) && !/不能|可用|未公佈|田總/.test(b.textContent || '')) {
+          if (b.offsetWidth > 40 || /flex-1|w-full/.test(b.className)) {
+            b.classList.add('cell-hkaaa');
+            b.style.setProperty('background', '#9333ea', 'important');
+          }
+        }
+      });
+      // Replace status pill text
+      const pills = row.querySelectorAll('span, div, button');
+      pills.forEach(el => {
+        if (el.children.length !== 0) return;
+        const t = (el.textContent || '').trim();
+        if (t === '不能使用' || t === '可使用' || t === '未公佈' || t === '關閉' || t === '開放') {
+          el.textContent = '田總晚訓';
+          el.classList.add('hkaaa-badge');
+          el.style.setProperty('background', '#9333ea', 'important');
+          el.style.setProperty('color', '#ffffff', 'important');
+        }
+      });
+    });
+  }
+
+  function paintMonthList() {
+    const modal = document.getElementById('vdMonthModal');
+    const grid = document.getElementById('vdMonthGrid');
+    if (!modal || !grid || !window.HKAAA_EVENING) return;
+    const headerText = (modal.querySelector('#vdMonthTitle')?.textContent || modal.innerText || '');
+    const vid = detectVid(headerText);
+    const ym = headerText.match(/(\d{4})年(\d{1,2})月/);
+    if (!vid || !ym) return;
+    const y = ym[1], mo = pad(ym[2]);
+    const map = window.HKAAA_EVENING[vid];
+    if (!map) return;
+
+    Array.from(grid.children).forEach(card => {
+      const dm = (card.textContent || '').match(/(\d{1,2})\/(\d{1,2})\s*\([一二三四五六日]\)/);
+      if (!dm) return;
+      const iso = `${y}-${mo}-${pad(dm[2])}`;
+      const r = map[iso];
+      if (!r) return;
+
+      // Paint matching half-hour segments (06:00-23:00 = 34 cells)
+      const allContainers = card.querySelectorAll('div');
+      for (const c of allContainers) {
+        if (c.children.length === 34) {
+          for (let i = 0; i < 34; i++) {
+            const t = 6 + i * 0.5;
+            if (t >= r[0] && t < r[1]) {
+              c.children[i].classList.add('cell-hkaaa');
+              c.children[i].style.setProperty('background', '#9333ea', 'important');
+            }
+          }
+          break;
+        }
+      }
+      // Add purple training time text if missing
+      if (!card.querySelector('[data-hkaaa-tag]')) {
+        const tag = document.createElement('div');
+        tag.setAttribute('data-hkaaa-tag', '1');
+        tag.style.cssText = 'font-size:11px;font-weight:700;color:#7e22ce;margin-top:4px;';
+        tag.textContent = `● 田總晚訓：${fmtHr(r[0])}–${fmtHr(r[1])}`;
+        card.appendChild(tag);
+      }
+    });
+  }
+
+  function runAll() {
+    if (painting) return;
+    painting = true;
+    try {
+      paintVenueDetail();
+      paintMonthList();
+    } finally {
+      painting = false;
+    }
+  }
+
+  const obs = new MutationObserver(() => {
+    if (painting) return;
+    runAll();
+  });
+
+  function init() {
+    ['vdSlots', 'vdMonthGrid', 'venueDetailPage'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) obs.observe(el, { childList: true, subtree: true });
+    });
+    runAll();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+  document.addEventListener('click', () => setTimeout(runAll, 60));
+})();
 </script>
 </body>
 </html>
